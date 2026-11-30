@@ -83,6 +83,7 @@ public class Boid : Component
         Separation();
         Cohesion();
         Alignment();
+        EdgeSteering();
 
         Vector3 mouseWorldPos = Input.GetWorldCoordinatesFromScreen(Input.GetMousePosition());
         if (!float.IsNaN(mouseWorldPos.X) && Input.IsMouseButtonDown(MouseButton.Left))
@@ -106,8 +107,22 @@ public class Boid : Component
             (float)Math.Clamp(velocity.Y, -maxValue, maxValue),
             0
         );
-        Transform.Position += velocity;
 
+        Transform.Position += velocity;
+        RotateToVelocity();
+    }
+
+    private void RotateToVelocity()
+    {
+        float angle = (float)
+            Vector3.AngleBetween(Transform.Position, Transform.Position + velocity * 10);
+        float deg = angle * (float)(180 / Math.PI);
+
+        Transform.Rotation = new Vector3(0, 0, deg + 90);
+    }
+
+    private void EdgeSteering()
+    {
         float bounceVel = 0.05f;
 
         float distanceToLeft = Math.Abs(Transform.Position.X - leftEdge);
@@ -132,12 +147,6 @@ public class Boid : Component
         {
             velocity += new Vector3(0, -bounceVel / Math.Max(distanceToTop, 0.01f));
         }
-
-        float angle = (float)
-            Vector3.AngleBetween(Transform.Position, Transform.Position + velocity * 10);
-        float deg = angle * (float)(180 / Math.PI);
-
-        Transform.Rotation = new Vector3(0, 0, deg + 90);
     }
 
     private void SetScreenEdges()
