@@ -66,12 +66,10 @@ internal class OTKWindow : GameWindow
         }
 
         double renderFrameTime = Profiler.MeasureTime(MilliaGame.Instance.Renderer.OnRenderFrame);
-        EngineTelemetry(renderFrameTime);
-
-        double textRenderFrameTime = Profiler.MeasureTime(
+        double uiRenderFrameTime = Profiler.MeasureTime(
             MilliaGame.Instance.UIRenderer.OnRenderFrame
         );
-        EngineTelemetry(textRenderFrameTime);
+        EngineTelemetry(renderFrameTime, uiRenderFrameTime);
 
         if (isDebugOpen)
         {
@@ -83,7 +81,7 @@ internal class OTKWindow : GameWindow
         SwapBuffers();
     }
 
-    private static void EngineTelemetry(double renderFrameTime)
+    private static void EngineTelemetry(double renderFrameTime, double uiRenderFrameTime)
     {
         Vector3 screenCoordinates = Input.GetMousePosition();
         Log.LiveDataEngine($"Mouse position: ", Input.GetMousePosition());
@@ -92,6 +90,7 @@ internal class OTKWindow : GameWindow
         Log.LiveDataEngine($"World Mouse position: ", worldCoordinates);
 
         Log.LiveMeasurementEngine("Render frame time", renderFrameTime);
+        Log.LiveMeasurementEngine("UI Render frame time", uiRenderFrameTime);
         Log.LiveMeasurementEngine(
             "Actors",
             MilliaGame.Instance.LoadedScenes.Sum(x => x.Actors.Count)

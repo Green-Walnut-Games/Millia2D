@@ -2,6 +2,7 @@ using Millia2D;
 using Millia2D.Inputs;
 using Millia2D.Mathematics;
 using Millia2D.Rendering;
+using Millia2D.UI;
 
 public class BoidGame : MilliaGame
 {
@@ -38,7 +39,25 @@ public class BoidGame : MilliaGame
             Boids.Add(boidActor.Transform);
         }
 
+        Actor labelActor = new();
+        Label fpsCounter = new();
+        FPS fps = new();
+        fps.fpsCounter = fpsCounter;
+        labelActor.AddComponent(fpsCounter);
+        labelActor.AddComponent(fps);
+
+        mainScene.AddActor(labelActor);
         AddScene(mainScene);
+    }
+}
+
+public class FPS : Component
+{
+    public Label fpsCounter;
+
+    public override void Update(double deltaTime)
+    {
+        fpsCounter.Text = $"{Math.Round(1 / deltaTime)} FPS";
     }
 }
 
