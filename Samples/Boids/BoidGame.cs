@@ -53,14 +53,14 @@ public class Boid : Component
     public Vector3 velocity { get; private set; } = new();
     public float separationRange = 2f;
     public float cohesionRange = 5f;
-    public float alignmentRange = 7f;
+    public float alignmentRange = 6f;
 
     Vector3 separation = new();
     float separationStrength = 100f;
     Vector3 cohesion = new();
     float cohesionStrength = 7.5f;
     Vector3 alignment = new();
-    float alignmentStrength = 200f;
+    float alignmentStrength = 120f;
     Vector3 toMouse = new();
     float toMouseStrength = 10f;
     float maxValue = 0.3f;
