@@ -139,7 +139,7 @@ public struct TimeSeriesData
 
     public TimeSeriesData()
     {
-        values = new float[200];
+        values = new float[300];
         offset = 0;
     }
 }
