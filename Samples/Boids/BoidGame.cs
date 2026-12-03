@@ -84,6 +84,7 @@ public class Boid : Component
     Vector3 toMouse = new();
     float toMouseStrength = 10f;
     float maxSpeed = 0.1f;
+    float friction = 0f;
 
     // Screen borders
     float topEdge;
@@ -121,7 +122,9 @@ public class Boid : Component
             + cohesion * cohesionStrength
             + alignment * alignmentStrength
             + toMouse * toMouseStrength;
-        velocity += finalVelocity * (float)deltaTime * 0.01f;
+        velocity +=
+            finalVelocity * (float)deltaTime * 0.01f
+            - new Vector3(velocity.X * friction, velocity.Y * friction);
         velocity = new Vector3(
             (float)Math.Clamp(velocity.X, -maxSpeed, maxSpeed),
             (float)Math.Clamp(velocity.Y, -maxSpeed, maxSpeed),
@@ -138,24 +141,24 @@ public class Boid : Component
         MilliaGame.Instance.DrawLine(
             Transform.Position,
             Transform.Position + velocity * 10,
-            Color.AliceBlue
-        );
-        // MilliaGame.Instance.DrawLine(Transform.Position, Transform.Position + dirToWall, Color.Red);
-        MilliaGame.Instance.DrawLine(
-            Transform.Position,
-            Transform.Position + separation,
-            Color.BlueViolet
-        );
-        MilliaGame.Instance.DrawLine(
-            Transform.Position,
-            Transform.Position + cohesion,
-            Color.Yellow
-        );
-        MilliaGame.Instance.DrawLine(
-            Transform.Position,
-            Transform.Position + alignment * 10,
             Color.Green
         );
+        // MilliaGame.Instance.DrawLine(Transform.Position, Transform.Position + dirToWall, Color.Red);
+        // MilliaGame.Instance.DrawLine(
+        //     Transform.Position,
+        //     Transform.Position + separation,
+        //     Color.BlueViolet
+        // );
+        // MilliaGame.Instance.DrawLine(
+        //     Transform.Position,
+        //     Transform.Position + cohesion,
+        //     Color.Yellow
+        // );
+        // MilliaGame.Instance.DrawLine(
+        //     Transform.Position,
+        //     Transform.Position + alignment * 10,
+        //     Color.Green
+        // );
     }
 
     private void RotateToVelocity()
