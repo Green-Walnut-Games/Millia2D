@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Drawing;
 using Millia2D;
 using Millia2D.Inputs;
 using Millia2D.Mathematics;
@@ -11,12 +13,12 @@ public class BoidGame : MilliaGame
     public override void Init()
     {
         Scene mainScene = new("World");
-        Window.SetHeight(100);
+        Window.SetHeight(50);
 
         Random rnd = new();
 
         // Set up boids here.
-        int numberOfBoids = 300;
+        int numberOfBoids = 100;
 
         for (int i = 0; i < numberOfBoids; i++)
         {
@@ -79,7 +81,7 @@ public class Boid : Component
     Vector3 cohesion = new();
     float cohesionStrength = 7.5f;
     Vector3 alignment = new();
-    float alignmentStrength = 120f;
+    float alignmentStrength = 60f;
     Vector3 toMouse = new();
     float toMouseStrength = 10f;
     float maxValue = 0.3f;
@@ -128,17 +130,47 @@ public class Boid : Component
         );
 
         Transform.Position += velocity;
+
         RotateToVelocity();
+    }
+
+    public override void Update(double deltaTime)
+    {
+        MilliaGame.Instance.DrawLine(
+            Transform.Position,
+            Transform.Position + velocity * 10,
+            Color.AliceBlue
+        );
+        // MilliaGame.Instance.DrawLine(Transform.Position, Transform.Position + dirToWall, Color.Red);
+        MilliaGame.Instance.DrawLine(
+            Transform.Position,
+            Transform.Position + separation,
+            Color.BlueViolet
+        );
+        MilliaGame.Instance.DrawLine(
+            Transform.Position,
+            Transform.Position + cohesion,
+            Color.Yellow
+        );
+        MilliaGame.Instance.DrawLine(
+            Transform.Position,
+            Transform.Position + alignment * 10,
+            Color.Green
+        );
     }
 
     private void RotateToVelocity()
     {
-        float angle = (float)
-            Vector3.AngleBetween(Transform.Position, Transform.Position + velocity * 10);
-        float deg = angle * (float)(180 / Math.PI);
+        if (velocity.Magnitude() < 0.0001f)
+            return;
 
-        Transform.Rotation = new Vector3(0, 0, deg + 90);
+        float radians = MathF.Atan2(velocity.Y, velocity.X);
+        float deg = radians * (180f / MathF.PI);
+
+        Transform.Rotation = new Vector3(0, 0, deg - 90);
     }
+
+    Vector3 dirToWall = new();
 
     private void EdgeSteering()
     {
@@ -149,22 +181,28 @@ public class Boid : Component
         float distanceToTop = Math.Abs(Transform.Position.Y - topEdge);
         float distanceToBottom = Math.Abs(Transform.Position.Y - bottomEdge);
 
+        dirToWall = Vector3.Zero();
+
         if (distanceToLeft < 10)
         {
             velocity += new Vector3(bounceVel / Math.Max(distanceToLeft, 0.01f), 0);
+            dirToWall.X = -distanceToLeft;
         }
         else if (distanceToRight < 10)
         {
             velocity += new Vector3(-bounceVel / Math.Max(distanceToRight, 0.01f), 0);
+            dirToWall.X = distanceToRight;
         }
 
         if (distanceToBottom < 10)
         {
             velocity += new Vector3(0, bounceVel / Math.Max(distanceToBottom, 0.01f));
+            dirToWall.Y = -distanceToBottom;
         }
         else if (distanceToTop < 10)
         {
             velocity += new Vector3(0, -bounceVel / Math.Max(distanceToTop, 0.01f));
+            dirToWall.Y = distanceToTop;
         }
     }
 
@@ -186,12 +224,12 @@ public class Boid : Component
         rightEdge = bottomRight.X;
     }
 
-    private HashSet<Transform> GetNearbyBoids(float range)
+    private List<Transform> GetNearbyBoids(float range)
     {
         return allBoids
             .Where(boid => Vector3.Distance(boid.Position, Transform.Position) < range)
             .Where(x => x != Transform)
-            .ToHashSet();
+            .ToList();
     }
 
     private void Separation()

@@ -129,17 +129,20 @@ public struct Vector3
     /// <returns></returns>
     public static double AngleBetween(Vector3 target, Vector3 origin)
     {
-        // double dotProduct = DotProduct(target, origin);
-        // double magnitudeTarget = target.Magnitude();
-        // double magnitudeOrigin = origin.Magnitude();
-        // double result = Math.Acos(dotProduct / (magnitudeOrigin * magnitudeTarget));
+        double dotProduct = DotProduct(target, origin);
+        double magnitudeTarget = target.Magnitude();
+        double magnitudeOrigin = origin.Magnitude();
+        double lengths = magnitudeTarget * magnitudeOrigin;
 
-        // if (Double.IsNaN(result))
-        //     result = 0;
+        if (lengths == 0)
+        {
+            return 0;
+        }
 
-        // return result;
+        double cosTheta = Math.Clamp(dotProduct / lengths, -1.0f, 1.0f);
 
-        return Math.Atan2(target.Y - origin.Y, target.X - origin.X);
+        double radians = Math.Acos(cosTheta);
+        return radians * (180f / MathF.PI);
     }
 
     public Vector3 Max(float maxValue)
