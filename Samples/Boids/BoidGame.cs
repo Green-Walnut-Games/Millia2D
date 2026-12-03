@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Drawing;
 using Millia2D;
 using Millia2D.Inputs;
