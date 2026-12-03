@@ -7,12 +7,35 @@
 
 \section{Introduction}
 
+\section{Millia2D's goal}
 
-
-\section{Benchmark Game}
+\section{Benchmarking performance}
 
 The first benchmark will be a boids simulation.
 This will test some basic many-agent performance metrics with some relatively basic rules.
+
+Metrics to evaluate:
+- boids
+- total time taken to perform one update cycle
+- 0.1%, 1% and 5% hi-lo FPS
+- tested with 100, 500, 1,000, 5,000, 10,000 boids
+- total lines used to code boids simulation
+- solar system battler
+- max number of ships still at 60 FPS
+- 0.1%, 1% and 5% hi-lo FPS
+- total lines used to code main game simulations
+
+\subsection{Benchmark simulation - "Boids"}
+
+\subsubsection{Design brief}
+
+\subsubsection{Performance analysis}
+
+\subsection{Benchmark simulation - "Solar System Battle"}
+
+\subsubsection{Game design brief}
+
+\subsubsection{Performance analysis}
 
 \subsection{"Boids"}
 
@@ -22,15 +45,37 @@ They create the "emergent" patterns observed in nature, patterns which are not h
 
 The rules are as follows:
 \begin{itemize}
-    \item Separation - steer to avoid crowding local flockmates
-    \item Alignment - steer towards the direction of local flockmates.
-          This encourages neighbours to align their direction together
-    \item Cohesion - steer towards the local centre of mass of local flockmates.
-          This encourages neighbours to move closer together.
+      \item Separation - steer to avoid crowding local flockmates
+      \item Alignment - steer towards the direction of local flockmates.
+            This encourages neighbours to align their direction together
+      \item Cohesion - steer towards the local centre of mass of local flockmates.
+            This encourages neighbours to move closer together.
 \end{itemize}
 
 This algorithm is good for benchmarking basic many-agent simulations because it requires the boids to interact with each other
 every frame, and we can directly measure perforance relative to the number of boids active.
+
+\section{Literature review}
+
+\subsection{Entity Component System}
+
+\subsection{Unity}
+
+\subsubsection{Unity DOTS}
+
+\subsubsection{Unity Job System}
+
+\subsubsection{Unity Job System}
+
+\subsection{Multithreading}
+
+\section{Millia2D design brief}
+
+\subsection{General architecture}
+
+\subsection{Game loop}
+
+\subsection{Research implementation plan}
 
 \bibliographystyle{plain}
 \bibliography{references}
