@@ -137,7 +137,10 @@ public class MilliaGame
 
     internal void UpdateFrame(FrameEventArgs eventArgs)
     {
-        Renderer.ClearDebugDrawLines();
+        if (Renderer != null)
+        {
+            Renderer.ClearDebugDrawLines();
+        }
 
         Clock.IncrementTimer(eventArgs.Time);
 
