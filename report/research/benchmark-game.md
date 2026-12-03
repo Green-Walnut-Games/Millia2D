@@ -4,13 +4,12 @@ Our solar system is under attack. You have been put in charge of the United Eart
 
 ## Gameplay
 
-Tower defense elements, with auto-battler elements in terms of squads of units. Enemies will become increasingly harder over time. The goal is to see how long you can survive.
+Tower defense elements, with auto-battler elements in terms of squads of units. Enemies will become increasingly harder over time with more ships coming in. The goal is to see how long you can survive.
 
 ### Building
 
 You are able to build various stations/structures throughout the solar system:
 - Shipyard: allows damaged ships to be repaired.
-- Depot: allows ships to replenish supplies and ammo.
 - Construction yard: allows ships to be created.
 - Laser station: fires lasers at nearby enemy ships.
 - Torpedo launcher: launches torpedoes at nearby enemy ships.
@@ -24,10 +23,6 @@ Inside each colony, you may build sub-modules:
 - Hydroponics: allows faster population growth
 - Living quarters: increases max population inside a station
 - Merchants' quarters: increases credits profits.
-- Research lab: uses scavenged alien technology to improve existing systems.
-- War office: increases max ship capacity.
-- Admin office: increases maximum colony capacity.
-- Clinic: heals individual people.
 
 These submodules will be built via buttons in the colony station menu, and not be placed individually inside each station. These will basically be numbers.
 
@@ -36,13 +31,10 @@ These submodules will be built via buttons in the colony station menu, and not b
 You are able to construct additional ships and vessels from construction yards.
 - Repair drone swarm: repairs ships nearby in a radius
 - Corvette: launches kinetic projectiles, weak armour
-- Destroyer: launches kinetic projectiles and lasers, medium armour 
 - Cruiser: launches torpedoes.
 - Carrier: launches disposable attack drones.
-- Titan: massive long-range laser beam.
 
-Units will automatically group up before an attack, then get into formations and attack any incoming aliens together, without the player's control.???
-> Not sure if it would be cooler for players to control these.
+Units will be boids travelling through the system. Each boid will wonder around the solar system, and if it sees enemy ships, it will attack them.
 
 ### People
 
@@ -55,5 +47,7 @@ People will be tracked based on:
 - family
 
 ### Progression
+
+> Not needed for performance benchmarking, only do if have time.
 
 Each run will be split into levels. Each level unlocks a new planet, and more territory to build inside of. Each solar system will be randomly generated, with different planets each time.

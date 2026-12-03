@@ -1,6 +1,6 @@
 # Performance metrics
 
-A performance target I could aim for is 60fps for ~100,000 actors in the scene.
+A performance target I could aim for is 60fps for 10,000 actors in the scene.
 
 TODO: Try come up with more evaluation metrics/performance targets, especially for things like performance graphs.
 
@@ -13,6 +13,17 @@ It is easier to compare engines based on the difficulty, or the process, of sett
 Where Millia2D can shine is in the ease of creating a simulation-based game. If the engine is focused and the API is focused to deliver good enough results, it may have a reason of existing.
 
 Since the performance of a game in any engine depends on the developers' proficiency with that game engine and hardware, Millia2D should focus on clean, easy to use APIs and less so on raw strength. We can still compare things like frame time or FPS between similar scenarios, but the main target should be to create an engine which is usable and approachable.
+
+Metrics to evaluate:
+- boids
+    - total time taken to perform one update cycle
+    - 0.1%, 1% and 5% hi-lo FPS
+    - tested with 100, 500, 1,000, 5,000, 10,000 boids
+    - total lines used to code boids simulation
+- solar system battler
+    - max number of ships still at 60 FPS
+    - 0.1%, 1% and 5% hi-lo FPS
+    - total lines used to code main game simulations
 
 ## Entity Component System
 
