@@ -30,7 +30,7 @@
 
 ## Multi-Threading
 
-# Millia2D Design
+# Millia2D Implementation
 
 ## General Architecture
 
@@ -39,3 +39,7 @@
 ## Game Loop
 
 ## Research Implementation Plan
+
+# Conclusion
+
+# Bibliography

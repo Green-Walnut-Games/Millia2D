@@ -24,6 +24,8 @@ Metrics to evaluate:
     - max number of ships still at 60 FPS
     - 0.1%, 1% and 5% hi-lo FPS
     - total lines used to code main game simulations
+    - ask other CS students about their opinions on the API
+        - have them shown blind code from both Millia and Unity (DOTS?) to 
 
 ## Entity Component System
 

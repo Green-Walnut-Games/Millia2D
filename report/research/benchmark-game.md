@@ -38,6 +38,8 @@ Units will be boids travelling through the system. Each boid will wonder around 
 
 ### People
 
+> Potentially skip, depending on time
+
 Each of your staff members is individually simulated. John Garrick may be in charge of running the Clinic, whilst Michelle Key will be commanding your Titan. People will need to travel around the solar system for various things - make sure there are defended routes between each station.
 
 People will be tracked based on:
