@@ -83,7 +83,7 @@ public class Boid : Component
     float alignmentStrength = 60f;
     Vector3 toMouse = new();
     float toMouseStrength = 10f;
-    float maxValue = 0.3f;
+    float maxSpeed = 0.1f;
 
     // Screen borders
     float topEdge;
@@ -123,8 +123,8 @@ public class Boid : Component
             + toMouse * toMouseStrength;
         velocity += finalVelocity * (float)deltaTime * 0.01f;
         velocity = new Vector3(
-            (float)Math.Clamp(velocity.X, -maxValue, maxValue),
-            (float)Math.Clamp(velocity.Y, -maxValue, maxValue),
+            (float)Math.Clamp(velocity.X, -maxSpeed, maxSpeed),
+            (float)Math.Clamp(velocity.Y, -maxSpeed, maxSpeed),
             0
         );
 
