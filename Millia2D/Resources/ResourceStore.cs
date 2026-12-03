@@ -1,4 +1,3 @@
-using Millia2D.Resources;
 using Millia2D.Resources.Loaders;
 
 namespace Millia2D.Resources;
@@ -49,5 +48,10 @@ public class ResourceStore
         ResourceCache[filePath] = returnObject;
 
         return (T)returnObject;
+    }
+
+    public static bool HasObject(string key)
+    {
+        return ResourceCache.ContainsKey(key);
     }
 }

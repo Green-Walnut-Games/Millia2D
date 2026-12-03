@@ -1,3 +1,4 @@
+using System.Drawing;
 using Millia2D.Rendering.Shaders;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
@@ -9,11 +10,15 @@ namespace Millia2D.Rendering;
 internal class Renderer
 {
     int VertexBufferObject;
+    int DebugVertexBufferObject;
     int VertexArrayObject;
+    int DebugVertexArrayObject;
     int ElementBufferObject;
     Shader ColorShader;
     Shader TextureShader;
-    internal HashSet<Sprite> Sprites = new();
+    internal List<Sprite> Sprites = new();
+
+    float[] debugVerticesUnitVector = [0f, 0f, 0f, 1f, 1f, 1f];
 
     float[] vertices =
     {
@@ -56,14 +61,18 @@ internal class Renderer
 
     internal void OnLoad()
     {
-        ColorShader = new("assets/Shaders/color-shader.vert", "assets/Shaders/color-shader.frag");
+        ColorShader = new("assets/shaders/color-shader.vert", "assets/shaders/color-shader.frag");
         TextureShader = new(
-            "assets/Shaders/texture-shader.vert",
-            "assets/Shaders/texture-shader.frag"
+            "assets/shaders/texture-shader.vert",
+            "assets/shaders/texture-shader.frag"
         );
 
         VertexBufferObject = GL.GenBuffer();
+        DebugVertexBufferObject = GL.GenBuffer();
+
         VertexArrayObject = GL.GenVertexArray();
+        DebugVertexArrayObject = GL.GenVertexArray();
+
         ElementBufferObject = GL.GenBuffer();
 
         SetupVAOs();
@@ -78,7 +87,7 @@ internal class Renderer
             BufferTarget.ArrayBuffer,
             vertices.Length * sizeof(float),
             vertices,
-            BufferUsageHint.StaticDraw
+            BufferUsageHint.DynamicDraw
         );
 
         GL.BindBuffer(BufferTarget.ElementArrayBuffer, ElementBufferObject);
@@ -86,12 +95,26 @@ internal class Renderer
             BufferTarget.ElementArrayBuffer,
             indices.Length * sizeof(uint),
             indices,
-            BufferUsageHint.StaticDraw
+            BufferUsageHint.DynamicDraw
         );
 
         GL.EnableVertexAttribArray(0);
         GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 5 * sizeof(float), 0);
         ApplyTextureVAO();
+
+        // Debugging lines
+        GL.BindVertexArray(DebugVertexArrayObject);
+
+        GL.BindBuffer(BufferTarget.ArrayBuffer, DebugVertexBufferObject);
+        GL.BufferData(
+            BufferTarget.ArrayBuffer,
+            debugVerticesUnitVector.Length * sizeof(float),
+            debugVerticesUnitVector,
+            BufferUsageHint.DynamicDraw
+        );
+
+        GL.EnableVertexAttribArray(0);
+        GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 3 * sizeof(float), 0);
     }
 
     private void ApplyTextureVAO()
@@ -116,11 +139,10 @@ internal class Renderer
     static Matrix4 view;
     static float windowWidth;
     static float windowHeight;
+    internal static float gameHeight = 10;
 
     internal void OnRenderFrame()
     {
-        float gameHeight = 10;
-
         // Use client size instead of window height in order to get true accurate size of playable area
         windowHeight = MilliaGame.Instance.Window.otk_Window.ClientSize.Y;
         windowWidth = MilliaGame.Instance.Window.otk_Window.ClientSize.X;
@@ -134,14 +156,26 @@ internal class Renderer
         GL.BindVertexArray(VertexArrayObject);
         for (int i = 0; i < Sprites.Count; i++)
         {
-            Sprite sprite = Sprites.ElementAt(i);
+            Sprite sprite = Sprites[i];
 
             RenderFrameSprite(sprite);
         }
+
+        for (int i = 0; i < DrawLineQueue.Count; i++)
+        {
+            (Vector3, Vector3, Color) q = DrawLineQueue[i];
+            DrawLine(q.Item1, q.Item2, q.Item3);
+        }
+    }
+
+    internal void ClearDebugDrawLines()
+    {
+        DrawLineQueue.Clear();
     }
 
     private void RenderFrameSprite(Sprite sprite)
     {
+        GL.BindVertexArray(VertexArrayObject);
         Shader activeShader;
         // Picks correct shader for sprite
         if (sprite.Texture != null)
@@ -223,5 +257,50 @@ internal class Renderer
     {
         ColorShader.Dispose();
         TextureShader.Dispose();
+    }
+
+    List<(Vector3, Vector3, Color)> DrawLineQueue = new();
+
+    internal void AddDrawLineQueue(Vector3 start, Vector3 end, Color? color = null)
+    {
+        if (color == null)
+        {
+            color = Color.White;
+        }
+
+        DrawLineQueue.Add(((Vector3, Vector3, Color))(start, end, color));
+    }
+
+    /// <summary>
+    /// Takes in world coordinates, and draws a line.
+    /// </summary>
+    private void DrawLine(Vector3 start, Vector3 end, Color color)
+    {
+        GL.BindVertexArray(DebugVertexArrayObject);
+
+        // Get correct shader
+        Shader activeShader = ColorShader;
+        activeShader.Use();
+
+        // Work out direction vector
+        Vector3 direction = end - start;
+        Matrix4 scale = Matrix4.CreateScale(direction.X, direction.Y, direction.Z);
+
+        // Translation matrix
+        Matrix4 translation = Matrix4.CreateTranslation(start.X, start.Y, start.Z);
+
+        // Apply transformation to convert from right coordinates
+        // My thinking is that we multiply the unity vector of the debug indices, with the direction vector
+        Matrix4 finalTrans = scale * translation * view * orthographicProjection;
+
+        // Apply matrix to shader
+        int transformLocation = GL.GetUniformLocation(activeShader.Handle, "transform");
+        GL.UniformMatrix4(transformLocation, true, ref finalTrans);
+
+        int colorLocation = GL.GetUniformLocation(activeShader.Handle, "Color");
+        GL.Uniform4(colorLocation, color);
+
+        // Draw elements
+        GL.DrawArrays(PrimitiveType.Lines, 0, 2);
     }
 }

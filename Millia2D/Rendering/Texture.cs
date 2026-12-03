@@ -1,3 +1,4 @@
+using Millia2D.Resources;
 using OpenTK.Graphics.OpenGL4;
 using StbImageSharp;
 
@@ -9,6 +10,12 @@ public class Texture
 
     public Texture(string path)
     {
+        if (ResourceStore.HasObject(path))
+        {
+            Handle = (ResourceStore.ResourceCache[path] as Texture).Handle;
+            return;
+        }
+
         Handle = GL.GenTexture();
         Use();
 
@@ -38,6 +45,8 @@ public class Texture
             PixelType.UnsignedByte,
             image.Data
         );
+
+        ResourceStore.ResourceCache.Add(path, this);
     }
 
     internal void Use()

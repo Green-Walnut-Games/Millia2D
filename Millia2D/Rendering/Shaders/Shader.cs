@@ -1,3 +1,4 @@
+using System.Reflection;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 
@@ -13,8 +14,10 @@ public class Shader : IDisposable
         int VertexShader,
             FragmentShader;
 
-        string VertexShaderSource = File.ReadAllText(vertexPath);
-        string FragmentShaderSource = File.ReadAllText(fragmentPath);
+        string appPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+
+        string VertexShaderSource = File.ReadAllText(appPath + @"\" + vertexPath);
+        string FragmentShaderSource = File.ReadAllText(appPath + @"\" + fragmentPath);
 
         VertexShader = GL.CreateShader(ShaderType.VertexShader);
         GL.ShaderSource(VertexShader, VertexShaderSource);

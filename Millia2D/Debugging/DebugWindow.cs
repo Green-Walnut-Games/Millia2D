@@ -35,7 +35,7 @@ internal class DebugWindow
         ImGui.End();
     }
 
-    private void ShowLiveData(Dictionary<string, double> target)
+    private void ShowLiveData(Dictionary<string, object> target)
     {
         if (target.Count > 0)
         {
@@ -107,9 +107,9 @@ internal class DebugWindow
             values: ref data.values[0],
             values_count: data.values.Length,
             values_offset: data.offset,
-            overlay_text: $"",
+            overlay_text: $"Min: {data.values.Min()} Max: {data.values.Max()}",
             scale_min: data.values.Min(),
-            scale_max: data.values.Max(),
+            scale_max: Math.Max(data.values.Max(), 20),
             graph_size: new System.Numerics.Vector2(0, 80)
         );
     }
@@ -139,7 +139,7 @@ public struct TimeSeriesData
 
     public TimeSeriesData()
     {
-        values = new float[1000];
+        values = new float[300];
         offset = 0;
     }
 }

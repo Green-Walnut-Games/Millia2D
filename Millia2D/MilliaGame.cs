@@ -4,7 +4,9 @@
 
 namespace Millia2D;
 
+using System.Drawing;
 using Millia2D.Inputs;
+using Millia2D.Mathematics;
 using Millia2D.Profiling;
 using Millia2D.Rendering;
 using OpenTK.Windowing.Common;
@@ -135,6 +137,11 @@ public class MilliaGame
 
     internal void UpdateFrame(FrameEventArgs eventArgs)
     {
+        if (Renderer != null)
+        {
+            Renderer.ClearDebugDrawLines();
+        }
+
         Clock.IncrementTimer(eventArgs.Time);
 
         if (Window != null)
@@ -149,13 +156,14 @@ public class MilliaGame
             || Clock.totalElapsedTime - lastPhysicsTime >= Clock.PhysicsUpdateTime
         )
         {
-            lastPhysicsTime = Clock.totalElapsedTime;
-
             // If time elapsed is more than the physics update time, we update by the difference.
             // This means that if a long time passes between updating physics, when we do get to updating it,
             // we update it by however much time had passed.
             double physicsDeltaTime = Clock.totalElapsedTime - lastPhysicsTime;
-            PhysicsUpdate(physicsDeltaTime);
+            double physicsTime = Profiler.MeasureTime(() => PhysicsUpdate(physicsDeltaTime));
+            Log.LiveMeasurementEngine("Physics time", physicsTime);
+
+            lastPhysicsTime = Clock.totalElapsedTime;
         }
 
         Profiler.AddFrameTimeValue((float)eventArgs.Time);
@@ -167,5 +175,10 @@ public class MilliaGame
     public void LoadFontFromFile(string path)
     {
         UIRenderer.LoadFontFromFile(path);
+    }
+
+    public void DrawLine(Vector3 start, Vector3 end, Color color)
+    {
+        Renderer.AddDrawLineQueue(start, end, color);
     }
 }
