@@ -16,8 +16,12 @@ public class Shader : IDisposable
 
         string appPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
 
-        string VertexShaderSource = File.ReadAllText(appPath + @"\" + vertexPath);
-        string FragmentShaderSource = File.ReadAllText(appPath + @"\" + fragmentPath);
+        // Use Path.Join to use the correct \ or / for each distro.
+        string vertPath = Path.Join(appPath, vertexPath);
+        string fragPath = Path.Join(appPath, fragmentPath);
+
+        string VertexShaderSource = File.ReadAllText(vertPath);
+        string FragmentShaderSource = File.ReadAllText(fragPath);
 
         VertexShader = GL.CreateShader(ShaderType.VertexShader);
         GL.ShaderSource(VertexShader, VertexShaderSource);
