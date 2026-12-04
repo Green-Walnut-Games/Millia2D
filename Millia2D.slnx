@@ -3,7 +3,9 @@
     <Project Path="Millia2D/Millia2D.csproj" />
   </Folder>
   <Folder Name="/Samples/">
-    <Project Path="Samples/Boids/SolarSystemGame.csproj" />
+    <Project Path="Samples/Boids/Boids.csproj" />
+    <Folder Name="SolarSystemGame" />
+    <Project Path="Samples/SolarSystemGame/SolarSystemGame.csproj" />
   </Folder>
   <Folder Name="/Samples/Test/">
     <Project Path="Samples/Test/test.csproj" />

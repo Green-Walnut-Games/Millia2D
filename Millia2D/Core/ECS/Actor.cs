@@ -71,6 +71,11 @@ public class Actor
         return Components.OfType<T>().First();
     }
 
+    public Component GetComponent(Type type)
+    {
+        return Components.First(comp => type.IsAssignableFrom(comp.GetType()));
+    }
+
     /// <summary>
     /// Return all components that match the type generic.
     /// </summary>

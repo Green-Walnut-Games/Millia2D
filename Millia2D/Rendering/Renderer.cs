@@ -80,6 +80,9 @@ internal class Renderer
 
     private void SetupVAOs()
     {
+        GL.Enable(EnableCap.Blend);
+        GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+
         GL.BindVertexArray(VertexArrayObject);
 
         GL.BindBuffer(BufferTarget.ArrayBuffer, VertexBufferObject);

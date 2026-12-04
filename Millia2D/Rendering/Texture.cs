@@ -8,6 +8,14 @@ public class Texture
 {
     public int Handle { get; private set; }
 
+    public Texture(byte[] result, int imageWidth, int imageHeight)
+    {
+        Handle = GL.GenTexture();
+        Use();
+
+        LoadTextureData(result, imageWidth, imageHeight);
+    }
+
     public Texture(string path)
     {
         if (ResourceStore.HasObject(path))
@@ -26,27 +34,38 @@ public class Texture
             ColorComponents.RedGreenBlueAlpha
         );
 
+        LoadTextureData(image.Data, image.Width, image.Height);
+
+        ResourceStore.ResourceCache.Add(path, this);
+    }
+
+    private static void LoadTextureData(byte[] image, int width, int height)
+    {
         // Have to set the minification filter to something. This is because
         // openTk assumes we are using mipmaps, and if we don't set anything, it errors
         // and it's all black.
         GL.TexParameter(
             TextureTarget.Texture2D,
             TextureParameterName.TextureMinFilter,
+            (int)TextureMinFilter.Nearest
+        );
+        GL.TexParameter(
+            TextureTarget.Texture2D,
+            TextureParameterName.TextureMagFilter,
             (int)TextureMagFilter.Nearest
         );
+
         GL.TexImage2D(
             TextureTarget.Texture2D,
             0,
             PixelInternalFormat.Rgba,
-            image.Width,
-            image.Height,
+            width,
+            height,
             0,
             PixelFormat.Rgba,
             PixelType.UnsignedByte,
-            image.Data
+            image
         );
-
-        ResourceStore.ResourceCache.Add(path, this);
     }
 
     internal void Use()
