@@ -3,6 +3,7 @@ namespace Millia2D.Inputs;
 using Millia2D.Mathematics;
 using Millia2D.Rendering;
 using Millia2D.UI;
+using Millia2D.Windowing;
 using OpenTK.Windowing.Common;
 using OTKKeys = OpenTK.Windowing.GraphicsLibraryFramework.Keys;
 using OTKMouseButton = OpenTK.Windowing.GraphicsLibraryFramework.MouseButton;
@@ -270,6 +271,12 @@ public static class Input
         {
             return 0;
         }
+    }
+
+    public static Vector3 GetMouseScrollAxis()
+    {
+        OTKWindow otkWindow = MilliaGame.Instance.Window.otk_Window;
+        return new(otkWindow.MouseState.ScrollDelta.X, otkWindow.MouseState.ScrollDelta.Y);
     }
 
     public static Vector3 GetScreenCoordinatesFromWorld(Vector3 coords)

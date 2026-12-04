@@ -34,6 +34,7 @@ public class SolarSystemGame : MilliaGame
 
         planet.Transform.Rotation = new(0, 0, 180);
         planet.Transform.Scale = new(4, 4, 4);
+        planet.Transform.Position = new(0, 0, -50);
 
         Window.SetRendererHeight(50);
 
@@ -73,13 +74,17 @@ public class SolarSystemGame : MilliaGame
 
 public class CameraController : Component
 {
+    float zoomSpeed = 5f;
+
     public override void Update(double deltaTime)
     {
         MilliaGame.Instance.Window.SetRendererHeight(
-            MilliaGame.Instance.Window.GetRendererHeight() + (float)Input.GetAxis("Zoom")
+            MilliaGame.Instance.Window.GetRendererHeight()
+                - (float)Input.GetMouseScrollAxis().Y
+                    * zoomSpeed
+                    * (MilliaGame.Instance.Window.GetRendererHeight() * 0.01f)
         );
         Log.Info(MilliaGame.Instance.Window.GetRendererHeight().ToString());
-        Log.Info(Input.GetAxis("Zoom").ToString());
     }
 }
 
@@ -195,6 +200,7 @@ public class Boid : Component
 
     Vector3 dirToWall = new();
 
+    // TODO: Rework this to steer away from the edge of the solar system instead of using the screen
     private void EdgeSteering()
     {
         float bounceVel = 0.05f;

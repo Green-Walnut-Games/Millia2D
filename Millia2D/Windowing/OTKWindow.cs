@@ -26,6 +26,7 @@ internal class OTKWindow : GameWindow
 
         GL.ClearColor(0.2f, 0.2f, 0.5f, 1.0f);
         GL.Enable(EnableCap.Blend);
+        GL.Enable(EnableCap.DepthTest);
         GL.BlendFunc(
             (BlendingFactor)BlendingFactorSrc.SrcAlpha,
             (BlendingFactor)BlendingFactorDest.OneMinusSrcAlpha

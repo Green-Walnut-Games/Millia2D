@@ -31,8 +31,13 @@ public class Window
         otk_Window.Close();
     }
 
+    /// <summary>
+    /// Sets the camera height. Min 1 and Max 1000
+    /// </summary>
+    /// <param name="height"></param>
     public void SetRendererHeight(float height)
     {
+        Math.Clamp(height, 1, 1000);
         Renderer.gameHeight = height;
     }
 
