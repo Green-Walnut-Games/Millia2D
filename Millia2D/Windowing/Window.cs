@@ -1,3 +1,4 @@
+using System.Drawing;
 using Millia2D.Rendering;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
@@ -8,8 +9,8 @@ public class Window
 {
     internal OTKWindow otk_Window;
 
-    public float Width => otk_Window.ClientSize.X;
-    public float Height => otk_Window.ClientSize.Y;
+    public float WindowWidth => otk_Window.ClientSize.X;
+    public float WindowHeight => otk_Window.ClientSize.Y;
 
     public Window(int width, int height, string title)
     {
@@ -30,8 +31,18 @@ public class Window
         otk_Window.Close();
     }
 
-    public void SetHeight(float height)
+    public void SetRendererHeight(float height)
     {
         Renderer.gameHeight = height;
+    }
+
+    public float GetRendererHeight()
+    {
+        return Renderer.gameHeight;
+    }
+
+    public void SetBackgroundColor(Color color)
+    {
+        otk_Window.SetBackgroundColor(color);
     }
 }
