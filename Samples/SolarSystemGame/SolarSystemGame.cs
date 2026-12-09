@@ -84,7 +84,6 @@ public class CameraController : Component
                     * zoomSpeed
                     * (MilliaGame.Instance.Window.GetRendererHeight() * 0.01f)
         );
-        Log.Info(MilliaGame.Instance.Window.GetRendererHeight().ToString());
     }
 }
 

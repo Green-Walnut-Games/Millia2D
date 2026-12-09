@@ -1,11 +1,8 @@
 namespace Millia2D.StateMachineBehaviour;
 
-public abstract class State
+public interface IState<TState>
+    where TState : IState<TState>
 {
-    public StateMachine Machine { get; internal set; }
+    public TState EndState { get; set; }
     public string StateName { get; set; }
-
-    public virtual void Update(double deltaTime) { }
-
-    public virtual void PhysicsUpdate(double deltaTime) { }
 }
