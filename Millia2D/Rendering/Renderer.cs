@@ -247,6 +247,7 @@ internal class Renderer
 
     internal static Vector3 GetWorldCoordinatesFromScreen(Vector3 coords)
     {
+        // TODO: I think something is going wrong here with translating the camera position
         float NDCX = coords.X * 2 / windowWidth - 1;
         float NDCY = coords.Y * 2 / windowHeight - 1;
 

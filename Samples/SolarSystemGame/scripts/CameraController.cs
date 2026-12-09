@@ -1,13 +1,16 @@
 using Millia2D;
 using Millia2D.Inputs;
+using Millia2D.Mathematics;
+using Millia2D.Rendering;
 
 namespace SolarSystemGame;
 
 public class CameraController : Component
 {
     float zoomSpeed = 5f;
-    float minZoom = 10,
-        maxZoom = 100;
+    float minZoom = 10;
+    float maxZoom = 100;
+    float moveSpeed = 0.01f;
 
     public override void Update(double deltaTime)
     {
@@ -20,5 +23,10 @@ public class CameraController : Component
             maxZoom
         );
         MilliaGame.Instance.Window.SetRendererHeight(finalZoom);
+
+        float xMove = (float)Input.GetAxis("Horizontal");
+        float yMove = (float)Input.GetAxis("Vertical");
+
+        Camera.Position += new Vector3(xMove, yMove, 0) * moveSpeed;
     }
 }
