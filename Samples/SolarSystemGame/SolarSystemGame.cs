@@ -15,7 +15,8 @@ public class SolarSystemGame : MilliaGame
     {
         base.Init();
 
-        Input.DefineAxis("Zoom", Keys.W, Keys.S);
+        Input.DefineAxis("Vertical", Keys.W, Keys.S);
+        Input.DefineAxis("Horizontal", Keys.D, Keys.A);
 
         Window.SetBackgroundColor(Color.Black);
 
