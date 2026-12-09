@@ -4,7 +4,6 @@
   </Folder>
   <Folder Name="/Samples/">
     <Project Path="Samples/Boids/Boids.csproj" />
-    <Folder Name="SolarSystemGame" />
     <Project Path="Samples/SolarSystemGame/SolarSystemGame.csproj" />
   </Folder>
   <Folder Name="/Samples/Test/">
