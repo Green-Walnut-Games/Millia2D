@@ -80,6 +80,9 @@ internal class Renderer
 
     private void SetupVAOs()
     {
+        GL.Enable(EnableCap.Blend);
+        GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+
         GL.BindVertexArray(VertexArrayObject);
 
         GL.BindBuffer(BufferTarget.ArrayBuffer, VertexBufferObject);
@@ -154,6 +157,10 @@ internal class Renderer
         view = Matrix4.CreateTranslation(0, 0, 0);
 
         GL.BindVertexArray(VertexArrayObject);
+
+        // Take into account z position to order sprites
+        Sprites = Sprites.OrderBy(sprite => sprite.Transform.Position.Z).ToList();
+
         for (int i = 0; i < Sprites.Count; i++)
         {
             Sprite sprite = Sprites[i];

@@ -1,3 +1,4 @@
+using System.Drawing;
 using Dear_ImGui_Sample.Backends;
 using ImGuiNET;
 using Millia2D.Inputs;
@@ -11,6 +12,8 @@ namespace Millia2D.Windowing;
 
 internal class OTKWindow : GameWindow
 {
+    private Color backgroundColor;
+
     public OTKWindow(
         GameWindowSettings gameWindowSettings,
         NativeWindowSettings nativeWindowSettings
@@ -23,6 +26,7 @@ internal class OTKWindow : GameWindow
 
         GL.ClearColor(0.2f, 0.2f, 0.5f, 1.0f);
         GL.Enable(EnableCap.Blend);
+        GL.Enable(EnableCap.DepthTest);
         GL.BlendFunc(
             (BlendingFactor)BlendingFactorSrc.SrcAlpha,
             (BlendingFactor)BlendingFactorDest.OneMinusSrcAlpha
@@ -56,6 +60,7 @@ internal class OTKWindow : GameWindow
                 | ClearBufferMask.DepthBufferBit
                 | ClearBufferMask.StencilBufferBit
         );
+        GL.ClearColor(backgroundColor);
 
         // Setup ImGui
         ImGuiRenderSetup(args);
@@ -143,5 +148,10 @@ internal class OTKWindow : GameWindow
 
         ImguiImplOpenTK4.Init(this);
         ImguiImplOpenGL3.Init();
+    }
+
+    internal void SetBackgroundColor(Color color)
+    {
+        backgroundColor = color;
     }
 }

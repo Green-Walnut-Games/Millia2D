@@ -1,3 +1,4 @@
+using Millia2D.Attributes;
 using Millia2D.Mathematics;
 
 namespace Millia2D;
@@ -21,6 +22,25 @@ public class Component
     public Component()
     {
         GUID = Guid.NewGuid();
+    }
+
+    internal void Init()
+    {
+        Attribute[] attrs = Attribute.GetCustomAttributes(GetType());
+
+        foreach (Attribute attr in attrs)
+        {
+            if (attr is RequireComponentAttribute req)
+            {
+                Type wantedType = req.Component;
+                if (Actor.GetComponent(wantedType) == null)
+                {
+                    throw new Exception(
+                        $"{GetType().Name} requires a {wantedType.Name} on the same actor."
+                    );
+                }
+            }
+        }
     }
 
     public virtual void Preload() { }

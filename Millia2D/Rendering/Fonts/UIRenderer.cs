@@ -77,8 +77,8 @@ internal class UIRenderer : IDisposable
     internal void OnRenderFrame()
     {
         Vector3 ClientSize = new(
-            MilliaGame.Instance.Window.Width,
-            MilliaGame.Instance.Window.Height
+            MilliaGame.Instance.Window.WindowWidth,
+            MilliaGame.Instance.Window.WindowHeight
         );
 
         var sz = ClientSize;

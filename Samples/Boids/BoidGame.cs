@@ -12,7 +12,7 @@ public class BoidGame : MilliaGame
     public override void Init()
     {
         Scene mainScene = new("World");
-        Window.SetHeight(50);
+        Window.SetRendererHeight(50);
 
         Random rnd = new();
 
@@ -211,8 +211,8 @@ public class Boid : Component
     private void SetScreenEdges()
     {
         Vector3 windowSize = new(
-            MilliaGame.Instance.Window.Width,
-            MilliaGame.Instance.Window.Height
+            MilliaGame.Instance.Window.WindowWidth,
+            MilliaGame.Instance.Window.WindowHeight
         );
 
         Vector3 topLeft = Input.GetWorldCoordinatesFromScreen(new Vector3(0, 0));
