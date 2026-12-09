@@ -13,7 +13,8 @@ public class SolarSystemGame : MilliaGame
     {
         base.Init();
 
-        Input.DefineAxis("Zoom", Keys.W, Keys.S);
+        Input.DefineAxis("Vertical", Keys.W, Keys.S);
+        Input.DefineAxis("Horizontal", Keys.D, Keys.A);
 
         Window.SetBackgroundColor(Color.Black);
 
@@ -75,6 +76,7 @@ public class SolarSystemGame : MilliaGame
 public class CameraController : Component
 {
     float zoomSpeed = 5f;
+    float moveSpeed = 0.01f;
 
     public override void Update(double deltaTime)
     {
@@ -84,6 +86,11 @@ public class CameraController : Component
                     * zoomSpeed
                     * (MilliaGame.Instance.Window.GetRendererHeight() * 0.01f)
         );
+
+        float xMove = (float)Input.GetAxis("Horizontal");
+        float yMove = (float)Input.GetAxis("Vertical");
+
+        Camera.Position += new Vector3(xMove, yMove, 0) * moveSpeed;
     }
 }
 

@@ -154,7 +154,7 @@ internal class Renderer
         float gameWidth = aspect * gameHeight;
 
         orthographicProjection = Matrix4.CreateOrthographic(gameWidth, gameHeight, -500f, 500f);
-        view = Matrix4.CreateTranslation(0, 0, 0);
+        view = Matrix4.CreateTranslation(-Camera.Position.X, -Camera.Position.Y, Camera.Position.Z);
 
         GL.BindVertexArray(VertexArrayObject);
 
