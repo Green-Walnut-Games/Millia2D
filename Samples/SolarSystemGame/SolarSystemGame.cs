@@ -54,8 +54,8 @@ public class SolarSystemGame : MilliaGame
             boid.id = i;
 
             boidActor.Transform.Position += new Vector3(
-                ((float)rnd.NextDouble() - 0.5f) * 15,
-                ((float)rnd.NextDouble() - 0.5f) * 15
+                ((float)rnd.NextDouble() - 0.5f) * 25,
+                ((float)rnd.NextDouble() - 0.5f) * 25
             );
 
             Sprite boidSprite = new();

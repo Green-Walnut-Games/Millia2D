@@ -10,7 +10,7 @@ public class CameraController : Component
     float zoomSpeed = 5f;
     float minZoom = 10;
     float maxZoom = 100;
-    float moveSpeed = 0.01f;
+    float moveSpeed = 5f;
 
     public override void Update(double deltaTime)
     {
@@ -27,6 +27,6 @@ public class CameraController : Component
         float xMove = (float)Input.GetAxis("Horizontal");
         float yMove = (float)Input.GetAxis("Vertical");
 
-        Camera.Position += new Vector3(xMove, yMove, 0) * moveSpeed;
+        Camera.Position += new Vector3(xMove, yMove, 0) * moveSpeed * (float)deltaTime;
     }
 }

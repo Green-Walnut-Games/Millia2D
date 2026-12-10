@@ -122,10 +122,10 @@ public class Boid : Component
     {
         float bounceVel = 0.05f;
 
-        float distanceToLeft = Math.Abs(Transform.Position.X - 100);
-        float distanceToRight = Math.Abs(Transform.Position.X - 100);
-        float distanceToTop = Math.Abs(Transform.Position.Y - 100);
-        float distanceToBottom = Math.Abs(Transform.Position.Y - 100);
+        float distanceToLeft = Math.Abs(Transform.Position.X - -40);
+        float distanceToRight = Math.Abs(Transform.Position.X - 40);
+        float distanceToTop = Math.Abs(Transform.Position.Y - 40);
+        float distanceToBottom = Math.Abs(Transform.Position.Y - -40);
 
         dirToWall = Vector3.Zero();
 
