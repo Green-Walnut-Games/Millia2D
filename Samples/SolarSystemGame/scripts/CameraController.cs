@@ -9,11 +9,12 @@ public class CameraController : Component
 {
     float zoomSpeed = 5f;
     float minZoom = 10;
-    float maxZoom = 100;
-    float moveSpeed = 5f;
+    float maxZoom = 500;
+    float moveSpeed = 10f;
 
     public override void Update(double deltaTime)
     {
+        float shiftMultiplier = Input.IsKeyDown(Keys.LeftShift) ? 5 : 1;
         float finalZoom = Math.Clamp(
             MilliaGame.Instance.Window.GetRendererHeight()
                 - (float)Input.GetMouseScrollAxis().Y
@@ -27,6 +28,7 @@ public class CameraController : Component
         float xMove = (float)Input.GetAxis("Horizontal");
         float yMove = (float)Input.GetAxis("Vertical");
 
-        Camera.Position += new Vector3(xMove, yMove, 0) * moveSpeed * (float)deltaTime;
+        Camera.Position +=
+            new Vector3(xMove, yMove, 0) * moveSpeed * (float)deltaTime * shiftMultiplier;
     }
 }

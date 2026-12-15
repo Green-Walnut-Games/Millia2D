@@ -249,7 +249,7 @@ internal class Renderer
     {
         // TODO: I think something is going wrong here with translating the camera position
         float NDCX = coords.X * 2 / windowWidth - 1;
-        float NDCY = coords.Y * 2 / windowHeight - 1;
+        float NDCY = 1 - coords.Y * 2 / windowHeight;
 
         Matrix4 resultMatrix = view * orthographicProjection;
 
@@ -258,7 +258,7 @@ internal class Renderer
             resultMatrix.Inverted()
         );
 
-        return new Vector3(inverseResult.X, -inverseResult.Y, 0);
+        return new Vector3(inverseResult.X, inverseResult.Y, 0);
     }
 
     internal void OnUnload()

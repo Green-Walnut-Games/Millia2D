@@ -209,6 +209,10 @@ public static class Input
         return isButtonReleased;
     }
 
+    /// <summary>
+    /// Returns the mouse position in screen pixels
+    /// </summary>
+    /// <returns></returns>
     public static Vector3 GetMousePosition()
     {
         Vector2 screenPosition = MilliaGame.Instance.Window.otk_Window.MousePosition;

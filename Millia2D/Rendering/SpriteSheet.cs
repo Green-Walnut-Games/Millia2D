@@ -68,7 +68,6 @@ public class SpriteSheet
         for (int i = 0; i < separateSprites.Count; i++)
         {
             byte[] result = separateSprites[i];
-            Log.Info($"Adding new texture: {i}");
             LoadedTextures.Add(new Texture(result, frameWidth, frameHeight));
         }
     }

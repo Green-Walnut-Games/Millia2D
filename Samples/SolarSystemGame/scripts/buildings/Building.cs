@@ -1,0 +1,46 @@
+using Millia2D;
+using Millia2D.Attributes;
+using Millia2D.Rendering;
+
+namespace SolarSystemGame;
+
+[RequireComponent(typeof(Sprite))]
+public class Building : Component
+{
+    public string Name { get; private set; }
+    public string ImagePath { get; private set; }
+    public List<(Resource, int)> BuildCost { get; private set; }
+    public List<(Resource, int)> ResourceInputs { get; private set; }
+    public List<(Resource, int)> ResourceOutputs { get; private set; }
+
+    public Building(Building copy)
+    {
+        Name = copy.Name;
+        ImagePath = copy.ImagePath;
+        BuildCost = new(copy.BuildCost);
+        ResourceInputs = new(copy.ResourceInputs);
+        ResourceOutputs = new(copy.ResourceOutputs);
+    }
+
+    public Building(
+        string name,
+        string imagePath,
+        List<(Resource, int)> buildCost,
+        List<(Resource, int)> inputs,
+        List<(Resource, int)> outputs
+    )
+    {
+        Name = name;
+        ImagePath = imagePath;
+
+        BuildCost = buildCost;
+        ResourceInputs = inputs;
+        ResourceOutputs = outputs;
+    }
+
+    public override void Load()
+    {
+        Sprite sprite = Actor.GetComponent<Sprite>();
+        sprite.Texture = new(ImagePath);
+    }
+}

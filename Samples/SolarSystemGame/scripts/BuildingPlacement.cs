@@ -1,0 +1,125 @@
+using Millia2D;
+using Millia2D.Inputs;
+using Millia2D.Mathematics;
+using Millia2D.Rendering;
+using Millia2D.UI;
+
+namespace SolarSystemGame;
+
+public class BuildingPlacement : Component
+{
+    Scene world;
+
+    public BuildingPlacement(Scene world)
+    {
+        this.world = world;
+    }
+
+    // 1. Place the selected building on mouse click
+    // 2. Take away resources
+    List<Building> Buildings =
+    [
+        new Building(
+            "Station",
+            "assets/ships/humans/station.png",
+            [(Resource.CREDITS, 100)],
+            [(Resource.CREDITS, 50)],
+            [(Resource.FOOD, 100)]
+        ),
+        new Building(
+            "Generator",
+            "assets/ships/humans/torpedo.png",
+            [(Resource.CREDITS, 100)],
+            [],
+            [(Resource.CREDITS, 25)]
+        ),
+    ];
+
+    int selectedIndex = 0;
+    public Label currentIndexLabel;
+
+    float tickCooldown = 1.0f;
+    float tickNextFire = 0;
+
+    List<Building> ActiveBuildings = new();
+
+    public override void Update(double deltaTime)
+    {
+        base.Update(deltaTime);
+
+        tickNextFire -= (float)deltaTime;
+
+        // Check for click
+        if (Input.IsMouseButtonPressed(MouseButton.Button1))
+        {
+            // Will place the building selected by the current index
+            Place();
+        }
+
+        if (Input.IsKeyPressed(Keys.Right))
+        {
+            selectedIndex += 1;
+        }
+        else if (Input.IsKeyPressed(Keys.Left))
+        {
+            selectedIndex -= 1;
+        }
+
+        selectedIndex = Math.Clamp(selectedIndex, 0, Buildings.Count - 1);
+
+        currentIndexLabel.Text = $"Selected: {Buildings[selectedIndex].Name}";
+
+        if (tickNextFire <= 0)
+        {
+            tickNextFire = tickCooldown;
+            TickAllBuildings();
+        }
+    }
+
+    private void TickAllBuildings()
+    {
+        foreach (var building in ActiveBuildings)
+        {
+            foreach (var res in building.ResourceInputs)
+            {
+                ResourceManager.AddResource(res.Item1, -res.Item2);
+            }
+
+            foreach (var res in building.ResourceOutputs)
+            {
+                ResourceManager.AddResource(res.Item1, res.Item2);
+            }
+        }
+    }
+
+    private void Place()
+    {
+        Vector3 mousePos = Input.GetMousePosition();
+        Building building = new(Buildings[selectedIndex]);
+
+        if (!building.BuildCost.All(cost => ResourceManager.GetResource(cost.Item1) >= cost.Item2))
+        {
+            // Can not place
+            Log.Info($"Cannot afford {building.Name}");
+            return;
+        }
+
+        building.BuildCost.ForEach(cost => ResourceManager.AddResource(cost.Item1, -cost.Item2));
+
+        Actor buildingActor = new();
+        Sprite sprite = new();
+        buildingActor.AddComponent(sprite);
+
+        buildingActor.AddComponent(building);
+        world.AddActor(buildingActor);
+
+        Spin spin = new();
+        buildingActor.AddComponent(spin);
+        spin.SpinSpeed = (float)new Random().NextDouble() * 100;
+
+        mousePos.Z = 5;
+        buildingActor.Transform.Position = Input.GetWorldCoordinatesFromScreen(mousePos);
+        Log.Info($"Building position is {buildingActor.Transform.Position}");
+        ActiveBuildings.Add(building);
+    }
+}

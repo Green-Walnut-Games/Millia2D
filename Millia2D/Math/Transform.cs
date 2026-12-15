@@ -32,6 +32,7 @@ public class Transform : Component
             }
         }
     }
+
     internal Vector3 _LocalPosition = new();
     public Vector3 LocalPosition
     {

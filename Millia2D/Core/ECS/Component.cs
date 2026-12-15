@@ -17,19 +17,20 @@ public class Component
 
     public Transform Transform => Actor.Transform;
 
-    internal bool hasStarted = false;
+    public bool hasStarted = false;
 
     public Component()
     {
         GUID = Guid.NewGuid();
     }
 
-    internal void Init()
+    internal void CheckRequiredAttributes()
     {
         Attribute[] attrs = Attribute.GetCustomAttributes(GetType());
 
         foreach (Attribute attr in attrs)
         {
+            Log.Info("Working through attribute");
             if (attr is RequireComponentAttribute req)
             {
                 Type wantedType = req.Component;

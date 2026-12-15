@@ -42,8 +42,12 @@ public class Actor
         Components.Add(component);
         component.Actor = this;
 
+        Log.Info($"ACTOR ADDING NEW COMPONENT: {component.ToString()}");
+        component.CheckRequiredAttributes();
+
         if (hasStarted && !component.hasStarted)
         {
+            Log.Info("COMPONENT SHOULD BE DOING INIT");
             component.Preload();
             component.Load();
             component.hasStarted = true;
@@ -68,12 +72,12 @@ public class Actor
     public T GetComponent<T>()
         where T : Component
     {
-        return Components.OfType<T>().First();
+        return Components.OfType<T>().FirstOrDefault();
     }
 
     public Component GetComponent(Type type)
     {
-        return Components.First(comp => type.IsAssignableFrom(comp.GetType()));
+        return Components.FirstOrDefault(comp => type.IsAssignableFrom(comp.GetType()));
     }
 
     /// <summary>
