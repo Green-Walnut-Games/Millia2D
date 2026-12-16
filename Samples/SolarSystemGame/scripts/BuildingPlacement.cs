@@ -22,21 +22,21 @@ public class BuildingPlacement : Component
         new Building(
             "Generator",
             "assets/ships/humans/torpedo.png",
-            [(Resource.CREDITS, 50)],
+            [(Resource.CREDITS, 500)],
             [],
             [(Resource.CREDITS, 25)]
         ),
         new Building(
             "Station",
             "assets/ships/humans/station.png",
-            [(Resource.CREDITS, 100)],
+            [(Resource.CREDITS, 750)],
             [(Resource.CREDITS, 50)],
             [(Resource.FOOD, 100)]
         ),
         new Shipyard(
             "Shipyard",
             "assets/ships/humans/dreadnought.png",
-            [(Resource.CREDITS, 500)],
+            [(Resource.CREDITS, 1000)],
             [],
             [],
             1
@@ -103,6 +103,11 @@ public class BuildingPlacement : Component
                 Shipyard yard = (Shipyard)building;
                 for (int i = 0; i < yard.ShipsPerTick; i++)
                 {
+                    if (ResourceManager.GetResource(Resource.CREDITS) < 500)
+                    {
+                        continue;
+                    }
+
                     ShipManager.SpawnShip(
                         yard.Transform.Position,
                         Boid.defaultBoidData,
@@ -113,25 +118,30 @@ public class BuildingPlacement : Component
                         1.25f,
                         10
                     );
+                    ResourceManager.AddResource(Resource.CREDITS, -500);
                 }
             }
         }
 
         Random rnd = new();
         BoidData alienData = new(1, 8, 6, 40, 12, 15, 0, 1, 0);
-        ShipManager.SpawnShip(
-            new Vector3(
-                ((float)rnd.NextDouble() - 0.5f) * 30,
-                ((float)rnd.NextDouble() - 0.5f) * 30
-            ),
-            alienData,
-            25,
-            "assets/ships/aliens/scout.png",
-            Faction.ALIENS,
-            2,
-            0.35f,
-            5
-        );
+
+        for (int i = 0; i < 2; i++)
+        {
+            ShipManager.SpawnShip(
+                new Vector3(
+                    ((float)rnd.NextDouble() - 0.5f) * 100,
+                    ((float)rnd.NextDouble() - 0.5f) * 100
+                ),
+                alienData,
+                25,
+                "assets/ships/aliens/scout.png",
+                Faction.ALIENS,
+                2,
+                0.35f,
+                5
+            );
+        }
     }
 
     private void Place()

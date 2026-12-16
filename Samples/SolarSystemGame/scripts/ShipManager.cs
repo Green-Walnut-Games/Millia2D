@@ -33,13 +33,18 @@ public class ShipManager
 
         HealthComponent health = new(maxHealth);
         boidActor.AddComponent(health);
-        health.OnDie += (tr) =>
-        {
-            Boids.Remove(tr);
-        };
 
         Ship ship = new(boidData, maxHealth, faction, damage, cooldown, maxRange);
         boidActor.AddComponent(ship);
+
+        health.OnDie += (tr) =>
+        {
+            Boids.Remove(tr);
+            if (ship.Faction == Faction.ALIENS)
+            {
+                ResourceManager.AddResource(Resource.CREDITS, 50);
+            }
+        };
 
         MainScene.AddActor(boidActor);
         Boids.Add(boidActor.Transform);

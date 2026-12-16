@@ -9,6 +9,7 @@ public class TimescaleText : Component
 
     public override void Update(double deltaTime)
     {
-        label.Text = $"Timescale: {Clock.TimeScale}";
+        label.Text =
+            $"Timescale: {MathF.Round((float)Clock.TimeScale, 2)} Elapsed time: {MathF.Round((float)Clock.ElapsedTime, 2)}";
     }
 }

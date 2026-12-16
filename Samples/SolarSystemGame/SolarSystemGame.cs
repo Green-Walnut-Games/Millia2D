@@ -11,7 +11,7 @@ public class SolarSystemGame : MilliaGame
 {
     Scene world = new("Solar System");
 
-    List<(Resource, int)> StartingResources = [(Resource.CREDITS, 10000)];
+    List<(Resource, int)> StartingResources = [(Resource.CREDITS, 500)];
 
     public override void Init()
     {
