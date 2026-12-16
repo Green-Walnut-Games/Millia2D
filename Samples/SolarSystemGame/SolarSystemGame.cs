@@ -10,7 +10,7 @@ namespace SolarSystemGame;
 
 public class SolarSystemGame : MilliaGame
 {
-    public HashSet<Transform> Boids = new();
+    public static HashSet<Transform> Boids = new();
     static Random rnd = new();
     Scene world = new("Solar System");
 
@@ -107,20 +107,16 @@ public class SolarSystemGame : MilliaGame
         world.AddActor(sun);
     }
 
-    private void SpawnBoid(Scene world, int boidIndex)
+    public static void SpawnBoid(Scene world, Vector3 startPos)
     {
         Actor boidActor = new();
         Boid boid = new(ref Boids);
         boidActor.AddComponent(boid);
-        boid.id = boidIndex;
 
-        boidActor.Transform.Position += new Vector3(
-            ((float)rnd.NextDouble() - 0.5f) * 25,
-            ((float)rnd.NextDouble() - 0.5f) * 25
-        );
+        boidActor.Transform.Position = startPos;
 
         Sprite boidSprite = new();
-        Texture texture = new("assets/ship.png");
+        Texture texture = new("assets/ships/humans/scout.png");
         boidSprite.Texture = texture;
         boidActor.AddComponent(boidSprite);
 

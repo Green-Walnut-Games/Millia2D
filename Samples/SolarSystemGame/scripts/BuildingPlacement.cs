@@ -20,18 +20,26 @@ public class BuildingPlacement : Component
     List<Building> Buildings =
     [
         new Building(
+            "Generator",
+            "assets/ships/humans/torpedo.png",
+            [(Resource.CREDITS, 50)],
+            [],
+            [(Resource.CREDITS, 25)]
+        ),
+        new Building(
             "Station",
             "assets/ships/humans/station.png",
             [(Resource.CREDITS, 100)],
             [(Resource.CREDITS, 50)],
             [(Resource.FOOD, 100)]
         ),
-        new Building(
-            "Generator",
-            "assets/ships/humans/torpedo.png",
-            [(Resource.CREDITS, 100)],
+        new Shipyard(
+            "Shipyard",
+            "assets/ships/humans/dreadnought.png",
+            [(Resource.CREDITS, 500)],
             [],
-            [(Resource.CREDITS, 25)]
+            [],
+            1
         ),
     ];
 
@@ -89,13 +97,33 @@ public class BuildingPlacement : Component
             {
                 ResourceManager.AddResource(res.Item1, res.Item2);
             }
+
+            if (building is Shipyard)
+            {
+                Log.Info("BUILDING IS SHIPYARD");
+                Shipyard yard = (Shipyard)building;
+                for (int i = 0; i < yard.ShipsPerTick; i++)
+                {
+                    Log.Info("SPAWNING BOID");
+                    SolarSystemGame.SpawnBoid(world, yard.Transform.Position);
+                }
+            }
         }
     }
 
     private void Place()
     {
         Vector3 mousePos = Input.GetMousePosition();
-        Building building = new(Buildings[selectedIndex]);
+        Building building = null;
+
+        if (Buildings[selectedIndex] is Shipyard)
+        {
+            building = new Shipyard((Shipyard)Buildings[selectedIndex]);
+        }
+        else
+        {
+            building = new(Buildings[selectedIndex]);
+        }
 
         if (!building.BuildCost.All(cost => ResourceManager.GetResource(cost.Item1) >= cost.Item2))
         {
@@ -119,6 +147,7 @@ public class BuildingPlacement : Component
 
         mousePos.Z = 5;
         buildingActor.Transform.Position = Input.GetWorldCoordinatesFromScreen(mousePos);
+
         Log.Info($"Building position is {buildingActor.Transform.Position}");
         ActiveBuildings.Add(building);
     }

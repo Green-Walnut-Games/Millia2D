@@ -7,6 +7,8 @@ namespace Millia2D.Rendering;
 public class Texture
 {
     public int Handle { get; private set; }
+    public int Width { get; private set; }
+    public int Height { get; private set; }
 
     public Texture(byte[] result, int imageWidth, int imageHeight)
     {
@@ -39,7 +41,7 @@ public class Texture
         ResourceStore.ResourceCache.Add(path, this);
     }
 
-    private static void LoadTextureData(byte[] image, int width, int height)
+    private void LoadTextureData(byte[] image, int width, int height)
     {
         // Have to set the minification filter to something. This is because
         // openTk assumes we are using mipmaps, and if we don't set anything, it errors
@@ -54,6 +56,9 @@ public class Texture
             TextureParameterName.TextureMagFilter,
             (int)TextureMagFilter.Nearest
         );
+
+        Width = width;
+        Height = height;
 
         GL.TexImage2D(
             TextureTarget.Texture2D,
