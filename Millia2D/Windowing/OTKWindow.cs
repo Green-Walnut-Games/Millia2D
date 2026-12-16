@@ -79,6 +79,7 @@ internal class OTKWindow : GameWindow
             MilliaGame.Instance.UIRenderer.OnRenderFrame
         );
         EngineTelemetry(renderFrameTime, uiRenderFrameTime);
+        Log.LiveDataEngine("Window size: ", ClientSize);
 
         if (isDebugOpen)
         {

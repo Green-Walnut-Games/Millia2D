@@ -177,6 +177,13 @@ internal class UIRenderer : IDisposable
         DrawRects(result, (int)label.Transform.Position.X, (int)label.Transform.Position.Y);
     }
 
+    internal Vector3 MeasureLabel(Label label)
+    {
+        BlurgFont font = blurg.QueryFont(label.FontFace, FontWeight.Bold, false)!;
+        var res = blurg.MeasureString(font, (float)label.Size, label.Text);
+        return new Vector3(res.X, res.Y);
+    }
+
     internal BlurgFont LoadFontFromFile(string path)
     {
         BlurgFont font = blurg.AddFontFile(path);

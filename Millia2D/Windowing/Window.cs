@@ -50,4 +50,14 @@ public class Window
     {
         otk_Window.SetBackgroundColor(color);
     }
+
+    public void SetFullscreen()
+    {
+        otk_Window.MakeFullscreen(otk_Window.CurrentMonitor.Handle);
+    }
+
+    public void SetWindowed()
+    {
+        otk_Window.WindowState = OpenTK.Windowing.Common.WindowState.Maximized;
+    }
 }

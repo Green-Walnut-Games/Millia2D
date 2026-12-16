@@ -17,6 +17,7 @@ public class SolarSystemGame : MilliaGame
     {
         base.Init();
 
+        Window.SetFullscreen();
         Window.SetRendererHeight(50);
         Input.DefineAxis("Vertical", Keys.W, Keys.S);
         Input.DefineAxis("Horizontal", Keys.D, Keys.A);
@@ -45,7 +46,7 @@ public class SolarSystemGame : MilliaGame
         Label selectedBuildingLabel = new();
         placement.currentIndexLabel = selectedBuildingLabel;
         selectedLabelActor.AddComponent(selectedBuildingLabel);
-        selectedBuildingLabel.Transform.Position.Y = 25;
+        selectedBuildingLabel.PositionOffset.Y = 25;
 
         CameraController camera = new();
         playerControls.AddComponent(camera);
@@ -62,18 +63,26 @@ public class SolarSystemGame : MilliaGame
 
         Actor shipsActor = new();
         Label shipsLabel = new();
+        shipsLabel.Anchor = SolarSystemGenerator.UIAnchor.TOPCENTER;
         ShipCounter counter = new();
         shipsActor.AddComponent(shipsLabel);
         shipsActor.AddComponent(counter);
         counter.shipCountLabel = shipsLabel;
 
-        shipsLabel.Transform.Position.X = (Window.WindowWidth / 2);
+        Actor timeScale = new();
+        Label timeLabel = new();
+        timeLabel.Anchor = SolarSystemGenerator.UIAnchor.BOTTOMLEFT;
+        TimescaleText tsText = new();
+        tsText.label = timeLabel;
+        timeScale.AddComponent(tsText);
+        timeScale.AddComponent(timeLabel);
 
         ShipManager.MainScene = world;
 
         world.AddActor(playerControls);
         world.AddActor(selectedLabelActor);
         world.AddActor(shipsActor);
+        world.AddActor(timeScale);
         AddScene(world);
     }
 
