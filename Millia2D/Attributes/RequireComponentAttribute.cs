@@ -1,6 +1,7 @@
 namespace Millia2D.Attributes;
 
-public class RequireComponentAttribute : System.Attribute
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+public class RequireComponentAttribute : Attribute
 {
     internal Type Component;
 

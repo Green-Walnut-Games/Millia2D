@@ -59,6 +59,11 @@ internal class Renderer
         Sprites.Add(sprite);
     }
 
+    internal void RemoveSprite(Sprite sprite)
+    {
+        Sprites.Remove(sprite);
+    }
+
     internal void OnLoad()
     {
         ColorShader = new("assets/shaders/color-shader.vert", "assets/shaders/color-shader.frag");
@@ -144,7 +149,7 @@ internal class Renderer
     static float windowHeight;
     internal static float gameHeight = 10;
 
-    internal void OnRenderFrame()
+    internal void OnRenderFrame(double deltaTime)
     {
         // Use client size instead of window height in order to get true accurate size of playable area
         windowHeight = MilliaGame.Instance.Window.otk_Window.ClientSize.Y;
@@ -170,14 +175,24 @@ internal class Renderer
 
         for (int i = 0; i < DrawLineQueue.Count; i++)
         {
-            (Vector3, Vector3, Color) q = DrawLineQueue[i];
-            DrawLine(q.Item1, q.Item2, q.Item3);
+            (Vector3, Vector3, float, Color) q = DrawLineQueue[i];
+
+            if (q.Item3 <= 0)
+            {
+                continue;
+            }
+
+            q.Item3 -= (float)deltaTime;
+
+            DrawLineQueue[i] = q;
+
+            DrawLine(q.Item1, q.Item2, q.Item4);
         }
     }
 
     internal void ClearDebugDrawLines()
     {
-        DrawLineQueue.Clear();
+        DrawLineQueue.RemoveAll(x => x.Item3 <= 0);
     }
 
     private void RenderFrameSprite(Sprite sprite)
@@ -267,16 +282,16 @@ internal class Renderer
         TextureShader.Dispose();
     }
 
-    List<(Vector3, Vector3, Color)> DrawLineQueue = new();
+    List<(Vector3, Vector3, float, Color)> DrawLineQueue = new();
 
-    internal void AddDrawLineQueue(Vector3 start, Vector3 end, Color? color = null)
+    internal void AddDrawLineQueue(Vector3 start, Vector3 end, float time, Color? color = null)
     {
         if (color == null)
         {
             color = Color.White;
         }
 
-        DrawLineQueue.Add(((Vector3, Vector3, Color))(start, end, color));
+        DrawLineQueue.Add(((Vector3, Vector3, float, Color))(start, end, time, color));
     }
 
     /// <summary>

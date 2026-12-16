@@ -10,4 +10,9 @@ public class Sprite : Component
 
         MilliaGame.Instance.Renderer.RegisterSprite(this);
     }
+
+    public override void OnDestroy()
+    {
+        MilliaGame.Instance.Renderer.RemoveSprite(this);
+    }
 }

@@ -2,7 +2,6 @@ using System.Drawing;
 using Millia2D;
 using Millia2D.Animation;
 using Millia2D.Inputs;
-using Millia2D.Mathematics;
 using Millia2D.Rendering;
 using Millia2D.UI;
 
@@ -10,8 +9,6 @@ namespace SolarSystemGame;
 
 public class SolarSystemGame : MilliaGame
 {
-    public static HashSet<Transform> Boids = new();
-    static Random rnd = new();
     Scene world = new("Solar System");
 
     List<(Resource, int)> StartingResources = [(Resource.CREDITS, 10000)];
@@ -63,8 +60,20 @@ public class SolarSystemGame : MilliaGame
         playerControls.AddComponent(resourceLabel);
         ui.resourcesLabel = resourceLabel;
 
+        Actor shipsActor = new();
+        Label shipsLabel = new();
+        ShipCounter counter = new();
+        shipsActor.AddComponent(shipsLabel);
+        shipsActor.AddComponent(counter);
+        counter.shipCountLabel = shipsLabel;
+
+        shipsLabel.Transform.Position.X = (Window.WindowWidth / 2);
+
+        ShipManager.MainScene = world;
+
         world.AddActor(playerControls);
         world.AddActor(selectedLabelActor);
+        world.AddActor(shipsActor);
         AddScene(world);
     }
 
@@ -105,22 +114,5 @@ public class SolarSystemGame : MilliaGame
         sun.Transform.Position = new(0, 0, -100);
 
         world.AddActor(sun);
-    }
-
-    public static void SpawnBoid(Scene world, Vector3 startPos)
-    {
-        Actor boidActor = new();
-        Boid boid = new(ref Boids);
-        boidActor.AddComponent(boid);
-
-        boidActor.Transform.Position = startPos;
-
-        Sprite boidSprite = new();
-        Texture texture = new("assets/ships/humans/scout.png");
-        boidSprite.Texture = texture;
-        boidActor.AddComponent(boidSprite);
-
-        world.AddActor(boidActor);
-        Boids.Add(boidActor.Transform);
     }
 }

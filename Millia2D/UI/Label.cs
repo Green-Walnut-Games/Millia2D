@@ -28,6 +28,11 @@ public class Label : Component
         MilliaGame.Instance.UIRenderer.AddText(this);
     }
 
+    public override void OnDestroy()
+    {
+        MilliaGame.Instance.UIRenderer.RemoveText(this);
+    }
+
     public bool IsPositionWithinRect(Vector3 position)
     {
         // TODO: Change this to use full rect sizings, for now use just background rect

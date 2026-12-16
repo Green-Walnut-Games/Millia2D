@@ -15,7 +15,7 @@ public class Component
 
     public Actor? Actor { get; internal set; }
 
-    public Transform Transform => Actor.Transform;
+    public Transform Transform => Actor != null ? Actor.Transform : null;
 
     public bool hasStarted = false;
 
@@ -53,4 +53,6 @@ public class Component
     public virtual void Update(double deltaTime) { }
 
     public virtual void LateUpdate(double deltaTime) { }
+
+    public virtual void OnDestroy() { }
 }

@@ -177,8 +177,8 @@ public class MilliaGame
         UIRenderer.LoadFontFromFile(path);
     }
 
-    public void DrawLine(Vector3 start, Vector3 end, Color color)
+    public void DrawLine(Vector3 start, Vector3 end, Color color, float time = 0.1f)
     {
-        Renderer.AddDrawLineQueue(start, end, color);
+        Renderer.AddDrawLineQueue(start, end, time, color);
     }
 }

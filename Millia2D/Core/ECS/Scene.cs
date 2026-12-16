@@ -35,6 +35,7 @@ public class Scene
     public void AddActor(Actor actor)
     {
         Actors.Add(actor);
+        actor.Scene = this;
 
         if (hasStarted && !actor.hasStarted)
         {
@@ -50,6 +51,7 @@ public class Scene
     /// <param name="actor"></param>
     public void RemoveActor(Actor actor)
     {
+        actor.Scene = null;
         Actors.Remove(actor);
     }
 
@@ -62,54 +64,95 @@ public class Scene
     {
         for (int actor = 0; actor < Actors.Count; actor++)
         {
+            if (Actors[actor].pendingDestroy)
+                continue;
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)
             {
                 Actors[actor].Components.ElementAt(comp).Preload();
             }
         }
+
+        ProcessDestroyQueue();
     }
 
     internal void Load()
     {
         for (int actor = 0; actor < Actors.Count; actor++)
         {
+            if (Actors[actor].pendingDestroy)
+                continue;
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)
             {
                 Actors[actor].Components.ElementAt(comp).Load();
             }
         }
+
+        ProcessDestroyQueue();
     }
 
     internal void PhysicsUpdate(double deltaTime)
     {
         for (int actor = 0; actor < Actors.Count; actor++)
         {
+            if (Actors[actor].pendingDestroy)
+                continue;
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)
             {
                 Actors[actor].Components.ElementAt(comp).PhysicsUpdate(deltaTime);
             }
         }
+
+        ProcessDestroyQueue();
     }
 
     internal void Update(double deltaTime)
     {
         for (int actor = 0; actor < Actors.Count; actor++)
         {
+            if (Actors[actor].pendingDestroy)
+                continue;
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)
             {
                 Actors[actor].Components.ElementAt(comp).Update(deltaTime);
             }
         }
+
+        ProcessDestroyQueue();
     }
 
     internal void LateUpdate(double deltaTime)
     {
         for (int actor = 0; actor < Actors.Count; actor++)
         {
+            if (Actors[actor].pendingDestroy)
+                continue;
+
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)
             {
                 Actors[actor].Components.ElementAt(comp).LateUpdate(deltaTime);
             }
         }
+
+        ProcessDestroyQueue();
+    }
+
+    private readonly List<Actor> destroyQueue = new();
+
+    internal void QueueDestroy(Actor actor)
+    {
+        destroyQueue.Add(actor);
+    }
+
+    internal void ProcessDestroyQueue()
+    {
+        if (destroyQueue.Count == 0)
+            return;
+
+        foreach (var actor in destroyQueue)
+        {
+            actor.DestroyImmediate();
+        }
+
+        destroyQueue.Clear();
     }
 }

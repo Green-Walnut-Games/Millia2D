@@ -70,7 +70,9 @@ internal class OTKWindow : GameWindow
             isDebugOpen = !isDebugOpen;
         }
 
-        double renderFrameTime = Profiler.MeasureTime(MilliaGame.Instance.Renderer.OnRenderFrame);
+        double renderFrameTime = Profiler.MeasureTime(() =>
+            MilliaGame.Instance.Renderer.OnRenderFrame(args.Time)
+        );
         double uiRenderFrameTime = Profiler.MeasureTime(
             MilliaGame.Instance.UIRenderer.OnRenderFrame
         );

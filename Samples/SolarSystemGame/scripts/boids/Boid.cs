@@ -1,4 +1,3 @@
-using System.Drawing;
 using Millia2D;
 using Millia2D.Inputs;
 using Millia2D.Mathematics;
@@ -10,6 +9,7 @@ namespace SolarSystemGame;
 /// </summary>
 public class Boid : Component
 {
+    public static BoidData defaultBoidData = new BoidData(2, 5, 6, 100, 7.5f, 60f, 10f, 0.1f, 0);
     public int id;
     HashSet<Transform> allBoids = new();
 
@@ -66,15 +66,6 @@ public class Boid : Component
         Transform.Position += velocity;
 
         RotateToVelocity();
-    }
-
-    public override void Update(double deltaTime)
-    {
-        MilliaGame.Instance.DrawLine(
-            Transform.Position,
-            Transform.Position + velocity * 10,
-            Color.Green
-        );
     }
 
     private void RotateToVelocity()

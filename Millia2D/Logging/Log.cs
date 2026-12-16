@@ -57,6 +57,17 @@ public static class Log
         Profiler.AddLiveData(message, value, Profiler.LiveData);
     }
 
+    public static object GetLiveData(string message)
+    {
+        if (!Profiler.LiveData.ContainsKey(message))
+        {
+            Log.Error($"Live data does not contain key: {message}");
+            return null;
+        }
+
+        return Profiler.LiveData[message];
+    }
+
     internal static void LiveDataEngine(string message, object value)
     {
         Profiler.AddLiveData(message, value, Profiler.EngineLiveData);

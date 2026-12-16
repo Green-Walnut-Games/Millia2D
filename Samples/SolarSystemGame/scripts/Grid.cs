@@ -47,7 +47,8 @@ public class Grid : Component
             MilliaGame.Instance.DrawLine(
                 new Vector3(x * lineGaps, minY),
                 new Vector3(x * lineGaps, maxY),
-                lineColor
+                lineColor,
+                0.01f
             );
         }
 
@@ -56,7 +57,8 @@ public class Grid : Component
             MilliaGame.Instance.DrawLine(
                 new Vector3(minX, y * lineGaps),
                 new Vector3(maxX, y * lineGaps),
-                lineColor
+                lineColor,
+                0.01f
             );
         }
     }

@@ -22,6 +22,11 @@ public class Actor
     /// </summary>
     public HashSet<Component> Components { get; private set; } = new();
 
+    /// <summary>
+    /// Scene which holds the actor.
+    /// </summary>
+    public Scene Scene { get; internal set; }
+
     public Transform Transform { get; } = new();
 
     internal bool hasStarted = false;
@@ -42,7 +47,7 @@ public class Actor
         Components.Add(component);
         component.Actor = this;
 
-        Log.Info($"ACTOR ADDING NEW COMPONENT: {component.ToString()}");
+        Log.Info($"ACTOR ADDING NEW COMPONENT: {component}");
         component.CheckRequiredAttributes();
 
         if (hasStarted && !component.hasStarted)
@@ -89,5 +94,28 @@ public class Actor
         where T : Component
     {
         return Components.OfType<T>();
+    }
+
+    internal bool pendingDestroy = false;
+
+    public void Destroy()
+    {
+        // Queue destroy in scene
+        if (pendingDestroy)
+            return;
+        pendingDestroy = true;
+        Scene.QueueDestroy(this);
+    }
+
+    public void DestroyImmediate()
+    {
+        // Iterate over copy
+        foreach (var c in Components.ToList())
+        {
+            c.OnDestroy();
+            RemoveComponent(c);
+        }
+
+        Scene.RemoveActor(this);
     }
 }

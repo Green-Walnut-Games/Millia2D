@@ -100,15 +100,38 @@ public class BuildingPlacement : Component
 
             if (building is Shipyard)
             {
-                Log.Info("BUILDING IS SHIPYARD");
                 Shipyard yard = (Shipyard)building;
                 for (int i = 0; i < yard.ShipsPerTick; i++)
                 {
-                    Log.Info("SPAWNING BOID");
-                    SolarSystemGame.SpawnBoid(world, yard.Transform.Position);
+                    ShipManager.SpawnShip(
+                        yard.Transform.Position,
+                        Boid.defaultBoidData,
+                        100,
+                        "assets/ships/humans/scout.png",
+                        Faction.HUMANS,
+                        10,
+                        1.25f,
+                        10
+                    );
                 }
             }
         }
+
+        Random rnd = new();
+        BoidData alienData = new(1, 8, 6, 40, 12, 15, 0, 1, 0);
+        ShipManager.SpawnShip(
+            new Vector3(
+                ((float)rnd.NextDouble() - 0.5f) * 30,
+                ((float)rnd.NextDouble() - 0.5f) * 30
+            ),
+            alienData,
+            25,
+            "assets/ships/aliens/scout.png",
+            Faction.ALIENS,
+            2,
+            0.35f,
+            5
+        );
     }
 
     private void Place()
