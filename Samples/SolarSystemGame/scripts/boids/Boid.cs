@@ -14,36 +14,25 @@ public class Boid : Component
     HashSet<Transform> allBoids = new();
 
     public Vector3 velocity { get; private set; } = new();
-    public float separationRange = 2f;
-    public float cohesionRange = 5f;
-    public float alignmentRange = 6f;
+    public BoidData data = new BoidData(2, 5, 6, 100, 7.5f, 60f, 10f, 0.1f, 0);
 
     Vector3 separation = new();
-    float separationStrength = 100f;
     Vector3 cohesion = new();
-    float cohesionStrength = 7.5f;
     Vector3 alignment = new();
-    float alignmentStrength = 60f;
     Vector3 toMouse = new();
-    float toMouseStrength = 10f;
-    float maxSpeed = 0.1f;
-    float friction = 0f;
 
-    // Screen borders
-    float topEdge;
-    float bottomEdge;
-    float leftEdge;
-    float rightEdge;
-
-    public Boid(ref HashSet<Transform> boids)
+    public Boid(ref HashSet<Transform> boids, BoidData? newData = null)
     {
         allBoids = boids;
+
+        if (newData != null)
+        {
+            data = (BoidData)newData;
+        }
     }
 
     public override void PhysicsUpdate(double deltaTime)
     {
-        SetScreenEdges();
-
         Separation();
         Cohesion();
         Alignment();
@@ -61,16 +50,16 @@ public class Boid : Component
         }
 
         Vector3 finalVelocity =
-            separation * separationStrength
-            + cohesion * cohesionStrength
-            + alignment * alignmentStrength
-            + toMouse * toMouseStrength;
+            separation * data.SeparationStrength
+            + cohesion * data.CohesionStrength
+            + alignment * data.AlignmentStrength
+            + toMouse * data.ToMouseStrength;
         velocity +=
             finalVelocity * (float)deltaTime * 0.01f
-            - new Vector3(velocity.X * friction, velocity.Y * friction);
+            - new Vector3(velocity.X * data.Friction, velocity.Y * data.Friction);
         velocity = new Vector3(
-            (float)Math.Clamp(velocity.X, -maxSpeed, maxSpeed),
-            (float)Math.Clamp(velocity.Y, -maxSpeed, maxSpeed),
+            (float)Math.Clamp(velocity.X, -data.MaxSpeed, data.MaxSpeed),
+            (float)Math.Clamp(velocity.Y, -data.MaxSpeed, data.MaxSpeed),
             0
         );
 
@@ -86,22 +75,6 @@ public class Boid : Component
             Transform.Position + velocity * 10,
             Color.Green
         );
-        // MilliaGame.Instance.DrawLine(Transform.Position, Transform.Position + dirToWall, Color.Red);
-        // MilliaGame.Instance.DrawLine(
-        //     Transform.Position,
-        //     Transform.Position + separation,
-        //     Color.BlueViolet
-        // );
-        // MilliaGame.Instance.DrawLine(
-        //     Transform.Position,
-        //     Transform.Position + cohesion,
-        //     Color.Yellow
-        // );
-        // MilliaGame.Instance.DrawLine(
-        //     Transform.Position,
-        //     Transform.Position + alignment * 10,
-        //     Color.Green
-        // );
     }
 
     private void RotateToVelocity()
@@ -152,24 +125,6 @@ public class Boid : Component
         }
     }
 
-    private void SetScreenEdges()
-    {
-        Vector3 windowSize = new(
-            MilliaGame.Instance.Window.WindowWidth,
-            MilliaGame.Instance.Window.WindowHeight
-        );
-
-        Vector3 topLeft = Input.GetWorldCoordinatesFromScreen(new Vector3(0, 0));
-        Vector3 bottomRight = Input.GetWorldCoordinatesFromScreen(
-            new Vector3(windowSize.X, windowSize.Y)
-        );
-
-        leftEdge = topLeft.X;
-        topEdge = topLeft.Y;
-        bottomEdge = bottomRight.Y;
-        rightEdge = bottomRight.X;
-    }
-
     private List<Transform> GetNearbyBoids(float range)
     {
         return allBoids
@@ -183,7 +138,7 @@ public class Boid : Component
         // Negative sum of all vectors between bi and bj in the visible radius
         Vector3 sum = new();
 
-        foreach (Transform visibleBoid in GetNearbyBoids(separationRange))
+        foreach (Transform visibleBoid in GetNearbyBoids(data.SeparationRange))
         {
             sum +=
                 (visibleBoid.Position - Transform.Position)
@@ -195,7 +150,7 @@ public class Boid : Component
 
     private void Cohesion()
     {
-        var nearbyBoids = GetNearbyBoids(cohesionRange);
+        var nearbyBoids = GetNearbyBoids(data.CohesionRange);
         Vector3 sum = new();
         // Vector between center of flock and self
         foreach (Vector3 pos in nearbyBoids.Select(x => x.Position))
@@ -211,7 +166,7 @@ public class Boid : Component
 
     private void Alignment()
     {
-        var nearbyBoids = GetNearbyBoids(alignmentRange);
+        var nearbyBoids = GetNearbyBoids(data.AlignmentRange);
         Vector3 sum = new();
 
         foreach (Vector3 pos in nearbyBoids.Select(x => x.Actor.GetComponent<Boid>().velocity))
