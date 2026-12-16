@@ -27,6 +27,11 @@ public static class Clock
     public static double UnscaledDeltaTime { get; internal set; }
     public static double DeltaTime { get; internal set; }
 
+    public static double StepDeltaTime { get; set; } = 1.0 / 60.0;
+    private static bool stepRequested;
+
+    public static void RequestStep() => stepRequested = true;
+
     /// <summary>
     /// Responsible for incrementing global time counter with the frame time.
     /// </summary>
@@ -34,7 +39,17 @@ public static class Clock
     public static void Tick(double realDeltaTime)
     {
         UnscaledDeltaTime = realDeltaTime;
-        DeltaTime = realDeltaTime * _timeScale;
+
+        if (stepRequested)
+        {
+            DeltaTime = StepDeltaTime;
+            stepRequested = false;
+        }
+        else
+        {
+            DeltaTime = realDeltaTime * _timeScale;
+        }
+
         ElapsedTime += DeltaTime;
     }
 }

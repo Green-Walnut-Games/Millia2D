@@ -38,5 +38,20 @@ public class CameraController : Component
         {
             Clock.TimeScale = Clock.TimeScale == 1 ? 0 : 1;
         }
+
+        if (Input.IsKeyPressed(Keys.KeyPadAdd))
+        {
+            Clock.TimeScale += 0.1f;
+        }
+
+        if (Input.IsKeyPressed(Keys.KeyPadSubtract))
+        {
+            Clock.TimeScale -= 0.1f;
+        }
+
+        if (Input.IsKeyPressed(Keys.KeyPadEnter))
+        {
+            Clock.RequestStep();
+        }
     }
 }
