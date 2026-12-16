@@ -51,12 +51,7 @@ public class HealthComponent : Component, IHealth
             float t0 = i / (float)segments;
             float t1 = MathF.Min((i + 1) / (float)segments, healthRatio);
 
-            MilliaGame.Instance.DrawLine(
-                PointOnRing(center, t0),
-                PointOnRing(center, t1),
-                color,
-                0.01f
-            );
+            MilliaGame.Instance.DrawLine(PointOnRing(center, t0), PointOnRing(center, t1), color);
         }
     }
 

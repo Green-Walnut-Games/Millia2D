@@ -142,34 +142,29 @@ public class MilliaGame
             Renderer.ClearDebugDrawLines();
         }
 
-        Clock.IncrementTimer(eventArgs.Time);
-
         if (Window != null)
         {
-            Input.OnRenderFrame(eventArgs);
+            Input.OnRenderFrame((float)Clock.DeltaTime);
         }
 
         // Handle physics update
         // If more than physics update time has elapsed, we need to run a physics update
-        if (
-            lastPhysicsTime == 0
-            || Clock.totalElapsedTime - lastPhysicsTime >= Clock.PhysicsUpdateTime
-        )
+        if (lastPhysicsTime == 0 || Clock.ElapsedTime - lastPhysicsTime >= Clock.PhysicsUpdateTime)
         {
             // If time elapsed is more than the physics update time, we update by the difference.
             // This means that if a long time passes between updating physics, when we do get to updating it,
             // we update it by however much time had passed.
-            double physicsDeltaTime = Clock.totalElapsedTime - lastPhysicsTime;
+            double physicsDeltaTime = Clock.ElapsedTime - lastPhysicsTime;
             double physicsTime = Profiler.MeasureTime(() => PhysicsUpdate(physicsDeltaTime));
             Log.LiveMeasurementEngine("Physics time", physicsTime);
 
-            lastPhysicsTime = Clock.totalElapsedTime;
+            lastPhysicsTime = Clock.ElapsedTime;
         }
 
-        Profiler.AddFrameTimeValue((float)eventArgs.Time);
+        Profiler.AddFrameTimeValue((float)Clock.DeltaTime);
 
-        Update(eventArgs.Time);
-        LateUpdate(eventArgs.Time);
+        Update(Clock.DeltaTime);
+        LateUpdate(Clock.DeltaTime);
     }
 
     public void LoadFontFromFile(string path)
@@ -177,7 +172,7 @@ public class MilliaGame
         UIRenderer.LoadFontFromFile(path);
     }
 
-    public void DrawLine(Vector3 start, Vector3 end, Color color, float time = 0.1f)
+    public void DrawLine(Vector3 start, Vector3 end, Color color, float time = 0.001f)
     {
         Renderer.AddDrawLineQueue(start, end, time, color);
     }

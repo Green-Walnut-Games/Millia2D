@@ -29,6 +29,14 @@ public class CameraController : Component
         float yMove = (float)Input.GetAxis("Vertical");
 
         Camera.Position +=
-            new Vector3(xMove, yMove, 0) * moveSpeed * (float)deltaTime * shiftMultiplier;
+            new Vector3(xMove, yMove, 0)
+            * moveSpeed
+            * (float)Clock.UnscaledDeltaTime
+            * shiftMultiplier;
+
+        if (Input.IsKeyPressed(Keys.Space))
+        {
+            Clock.TimeScale = Clock.TimeScale == 1 ? 0 : 1;
+        }
     }
 }

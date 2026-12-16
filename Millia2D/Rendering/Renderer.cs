@@ -182,7 +182,7 @@ internal class Renderer
                 continue;
             }
 
-            q.Item3 -= (float)deltaTime;
+            q.Item3 -= (float)Clock.UnscaledDeltaTime;
 
             DrawLineQueue[i] = q;
 
@@ -292,6 +292,8 @@ internal class Renderer
         }
 
         DrawLineQueue.Add(((Vector3, Vector3, float, Color))(start, end, time, color));
+
+        Log.LiveMeasurementEngine("Draw line queue: ", DrawLineQueue.Count);
     }
 
     /// <summary>

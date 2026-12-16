@@ -4,7 +4,6 @@ using Millia2D.Mathematics;
 using Millia2D.Rendering;
 using Millia2D.UI;
 using Millia2D.Windowing;
-using OpenTK.Windowing.Common;
 using OTKKeys = OpenTK.Windowing.GraphicsLibraryFramework.Keys;
 using OTKMouseButton = OpenTK.Windowing.GraphicsLibraryFramework.MouseButton;
 using Vector2 = OpenTK.Mathematics.Vector2;
@@ -14,7 +13,7 @@ using Vector2 = OpenTK.Mathematics.Vector2;
 /// </summary>
 public static class Input
 {
-    internal static void OnRenderFrame(FrameEventArgs args)
+    internal static void OnRenderFrame(float deltaTime)
     {
         Vector3 mousePosition = GetMousePosition();
         UIRenderer rend = MilliaGame.Instance.UIRenderer;

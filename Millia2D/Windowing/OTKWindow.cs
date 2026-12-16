@@ -53,6 +53,8 @@ internal class OTKWindow : GameWindow
     {
         base.OnRenderFrame(args);
 
+        Clock.Tick(args.Time);
+
         GL.Viewport(0, 0, FramebufferSize.X, FramebufferSize.Y);
         // Clears the screen using the color set in OnLoad
         GL.Clear(
@@ -71,7 +73,7 @@ internal class OTKWindow : GameWindow
         }
 
         double renderFrameTime = Profiler.MeasureTime(() =>
-            MilliaGame.Instance.Renderer.OnRenderFrame(args.Time)
+            MilliaGame.Instance.Renderer.OnRenderFrame(Clock.DeltaTime)
         );
         double uiRenderFrameTime = Profiler.MeasureTime(
             MilliaGame.Instance.UIRenderer.OnRenderFrame

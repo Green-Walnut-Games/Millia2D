@@ -18,12 +18,12 @@ internal class GameLoopTests
 
         LoopCounter loop = player.GetComponent<LoopCounter>();
 
-        Assert.That(Clock.totalElapsedTime, Is.EqualTo(0));
+        Assert.That(Clock.ElapsedTime, Is.EqualTo(0));
         Assert.That(loop.preloadCount, Is.EqualTo(1));
         Assert.That(loop.loadCount, Is.EqualTo(1));
 
         game.UpdateFrame(new FrameEventArgs(0.1));
-        Assert.That(Clock.totalElapsedTime, Is.EqualTo(0.1));
+        Assert.That(Clock.ElapsedTime, Is.EqualTo(0.1));
 
         Assert.That(loop.preloadCount, Is.EqualTo(1));
         Assert.That(loop.loadCount, Is.EqualTo(1));
@@ -33,7 +33,7 @@ internal class GameLoopTests
         Assert.That(loop.lateUpdateCount, Is.EqualTo(1));
 
         game.UpdateFrame(new FrameEventArgs(0.2));
-        Assert.That(Clock.totalElapsedTime - 0.3, Is.LessThan(0.001));
+        Assert.That(Clock.ElapsedTime - 0.3, Is.LessThan(0.001));
 
         Assert.That(loop.preloadCount, Is.EqualTo(1));
         Assert.That(loop.loadCount, Is.EqualTo(1));

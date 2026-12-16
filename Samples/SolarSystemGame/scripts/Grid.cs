@@ -58,7 +58,7 @@ public class Grid : Component
                 new Vector3(minX, y * lineGaps),
                 new Vector3(maxX, y * lineGaps),
                 lineColor,
-                0.01f
+                0.001f
             );
         }
     }

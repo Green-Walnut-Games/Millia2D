@@ -59,7 +59,7 @@ public class LaserModule : Component
             colorToShoot = Color.Red;
         }
 
-        MilliaGame.Instance.DrawLine(Transform.Position, closestEnemy.Position, colorToShoot);
+        MilliaGame.Instance.DrawLine(Transform.Position, closestEnemy.Position, colorToShoot, 0.1f);
 
         // Errors here
         closestEnemy.Actor.GetComponent<HealthComponent>().TakeDamage(Damage);
