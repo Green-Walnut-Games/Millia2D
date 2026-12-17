@@ -1,6 +1,7 @@
 using Millia2D;
 using Millia2D.Inputs;
 using Millia2D.Mathematics;
+using Millia2D.Profiling;
 
 namespace SolarSystemGame;
 
@@ -50,6 +51,7 @@ public class Boid : Component
         Cohesion();
         Alignment();
         EdgeSteering();
+
         GoToNearestEnemy();
 
         Vector3 mouseWorldPos = Input.GetWorldCoordinatesFromScreen(Input.GetMousePosition());
@@ -168,8 +170,13 @@ public class Boid : Component
     {
         // Negative sum of all vectors between bi and bj in the visible radius
         Vector3 sum = new();
+        List<Transform> nearbyBoids = new();
 
-        foreach (Transform visibleBoid in GetNearbyBoids(data.SeparationRange))
+        Log.LiveMeasurement(
+            "Separation length",
+            Profiler.MeasureTime(() => nearbyBoids = GetNearbyBoids(data.SeparationRange))
+        );
+        foreach (Transform visibleBoid in nearbyBoids)
         {
             sum +=
                 (visibleBoid.Position - Transform.Position)
@@ -231,16 +238,6 @@ public class Boid : Component
         closestTarget = allEnemies.MinBy(x =>
             Vector3.Distance(x.Transform.Position, Transform.Position)
         );
-
-        // if (Actor.GetComponent<FactionComponent>().Faction == FactionType.HUMANS)
-        // {
-        //     MilliaGame.Instance.DrawLine(
-        //         Transform.Position,
-        //         closestTarget.Transform.Position,
-        //         Color.White,
-        //         0.1f
-        //     );
-        // }
 
         if (closestTarget == null)
         {

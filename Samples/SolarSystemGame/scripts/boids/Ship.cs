@@ -49,12 +49,11 @@ public class Ship : Component
                 Actor.GetComponent<FactionComponent>().TargetFactions = [FactionType.ORE];
 
                 BoidData data = BoidData;
-                data.EnemyVisionRange = 100f;
+                data.EnemyVisionRange = 9999f;
                 data.AlignmentStrength = 0f;
                 data.CohesionStrength = 0f;
                 data.SeparationStrength = 10;
                 data.SeparationRange = 10;
-
                 BoidData = data;
 
                 Actor.AddComponent(miningLaser);

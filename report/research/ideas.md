@@ -63,3 +63,6 @@ A system will iterate over all specific DataComponents, whilst still having acce
 This way, for trivial tasks you can still have a single object handle code and data, whilst for larger stuff you may want to use entities with data components instead.
 
 You will also be able to mix and match these. Hopefully.
+
+# Spatial grid
+
