@@ -1,3 +1,5 @@
+using System.Drawing;
+using System.Text;
 using Millia2D;
 using Millia2D.Inputs;
 using Millia2D.Mathematics;
@@ -22,6 +24,7 @@ public class BuildingPlacement : Component
         new Building(
             "Generator",
             "assets/ships/humans/torpedo.png",
+            BuildingType.HUMANGENERATOR,
             500,
             Faction.HUMANS,
             [(Resource.CREDITS, 500)],
@@ -31,25 +34,17 @@ public class BuildingPlacement : Component
         new Building(
             "Station",
             "assets/ships/humans/station.png",
+            BuildingType.HUMANSTATION,
             1000,
             Faction.HUMANS,
             [(Resource.CREDITS, 750)],
             [(Resource.CREDITS, 50)],
             [(Resource.FOOD, 100)]
         ),
-        new Shipyard(
-            "Shipyard",
-            "assets/ships/humans/dreadnought.png",
-            2500,
-            Faction.HUMANS,
-            [(Resource.CREDITS, 1000)],
-            [],
-            [],
-            1
-        ),
         new Turret(
             "Turret",
             "assets/ships/humans/frigate.png",
+            BuildingType.HUMANTURRET,
             500,
             Faction.HUMANS,
             [(Resource.CREDITS, 200)],
@@ -59,6 +54,30 @@ public class BuildingPlacement : Component
             0.5f,
             20
         ),
+        new Shipyard(
+            "Scout Shipyard",
+            "assets/ships/humans/dreadnought.png",
+            BuildingType.HUMANSHIPYARD,
+            2500,
+            Faction.HUMANS,
+            [(Resource.CREDITS, 1000)],
+            [],
+            [],
+            1,
+            ShipType.HUMANSCOUT
+        ),
+        new Shipyard(
+            "Battlecruiser Shipyard",
+            "assets/ships/humans/dreadnought.png",
+            BuildingType.HUMANSHIPYARD,
+            2500,
+            Faction.HUMANS,
+            [(Resource.CREDITS, 1000)],
+            [],
+            [],
+            1,
+            ShipType.HUMANBATTLECRUISER
+        ),
     ];
 
     int selectedIndex = 0;
@@ -67,7 +86,21 @@ public class BuildingPlacement : Component
     float tickCooldown = 1.0f;
     float tickNextFire = 0;
 
-    List<Building> ActiveBuildings = new();
+    public static List<Building> ActiveBuildings = new();
+
+    public bool BuildMode = false;
+
+    public float NearestStationRange = 25f;
+
+    public override void Load()
+    {
+        base.Load();
+
+        // Spawn base station and turret
+        Place(1, new Vector3(26, 15), true);
+        Place(0, new Vector3(25, 15), true);
+        Place(2, new Vector3(27, 15), true);
+    }
 
     public override void Update(double deltaTime)
     {
@@ -76,11 +109,6 @@ public class BuildingPlacement : Component
         tickNextFire -= (float)deltaTime;
 
         // Check for click
-        if (Input.IsMouseButtonPressed(MouseButton.Button1))
-        {
-            // Will place the building selected by the current index
-            Place();
-        }
 
         if (Input.IsKeyPressed(Keys.Right))
         {
@@ -91,14 +119,62 @@ public class BuildingPlacement : Component
             selectedIndex -= 1;
         }
 
-        if (Input.IsKeyPressed(Keys.D1))
+        if (Input.IsKeyPressed(Keys.Tab))
         {
-            SpawnEnemyScout();
+            BuildMode = !BuildMode;
+        }
+
+        if (BuildMode)
+        {
+            Vector3 mousePos = Input.GetMousePosition();
+            Vector3 worldPos = Input.GetWorldCoordinatesFromScreen(mousePos);
+            if (Input.IsMouseButtonPressed(MouseButton.Button1))
+            {
+                // Will place the building selected by the current index
+                Place(selectedIndex, worldPos);
+            }
+
+            // Draw red/green line to nearest station
+            Building nearest = FindNearestStation(worldPos);
+
+            if (!IsInRangeOfNearestStation(worldPos))
+            {
+                MilliaGame.Instance.DrawLine(
+                    nearest.Transform.Position,
+                    worldPos,
+                    Color.Red,
+                    0.01f
+                );
+            }
+            else
+            {
+                if (nearest == null)
+                {
+                    return;
+                }
+
+                MilliaGame.Instance.DrawLine(
+                    nearest.Transform.Position,
+                    worldPos,
+                    Color.Green,
+                    0.01f
+                );
+            }
         }
 
         selectedIndex = Math.Clamp(selectedIndex, 0, Buildings.Count - 1);
 
-        currentIndexLabel.Text = $"Selected: {Buildings[selectedIndex].Name}";
+        StringBuilder str = new();
+        str.AppendLine($"Building: {Buildings[selectedIndex].Name}");
+
+        string costSummary = string.Join(
+            ", ",
+            Buildings[selectedIndex].BuildCost.Select(pair => $"{pair.Item1}: {pair.Item2}")
+        );
+
+        str.AppendLine($"Cost: {costSummary}");
+
+        currentIndexLabel.Text = str.ToString();
 
         if (tickNextFire <= 0)
         {
@@ -137,6 +213,7 @@ public class BuildingPlacement : Component
                         100,
                         "assets/ships/humans/scout.png",
                         Faction.HUMANS,
+                        yard.TypeToProduce,
                         10,
                         1.25f,
                         10
@@ -146,7 +223,7 @@ public class BuildingPlacement : Component
             }
         }
 
-        // SpawnEnemyScout();
+        SpawnEnemyScout();
     }
 
     private static void SpawnEnemyScout()
@@ -165,6 +242,7 @@ public class BuildingPlacement : Component
                 25,
                 "assets/ships/aliens/scout.png",
                 Faction.ALIENS,
+                ShipType.ALIENSCOUT,
                 2,
                 0.35f,
                 5
@@ -173,48 +251,81 @@ public class BuildingPlacement : Component
     }
 
     // TODO: Have a prebuilt base, with a few generators and a turret or two
-    private void Place()
+    private void Place(int index, Vector3 worldPos, bool overrideAll = false)
     {
-        Vector3 mousePos = Input.GetMousePosition();
+        // Check for all stations first, as you are only allowed to build inside stations
+        if (!IsInRangeOfNearestStation(worldPos) && !overrideAll)
+        {
+            return;
+        }
+
         Building building = null;
 
-        if (Buildings[selectedIndex] is Shipyard)
+        if (Buildings[index] is Shipyard)
         {
-            building = new Shipyard((Shipyard)Buildings[selectedIndex]);
+            building = new Shipyard((Shipyard)Buildings[index]);
         }
-        else if (Buildings[selectedIndex] is Turret)
+        else if (Buildings[index] is Turret)
         {
-            building = new Turret((Turret)Buildings[selectedIndex]);
+            building = new Turret((Turret)Buildings[index]);
         }
         else
         {
-            building = new(Buildings[selectedIndex]);
+            building = new(Buildings[index]);
         }
 
-        if (!building.BuildCost.All(cost => ResourceManager.GetResource(cost.Item1) >= cost.Item2))
+        if (
+            !building.BuildCost.All(cost => ResourceManager.GetResource(cost.Item1) >= cost.Item2)
+            && !overrideAll
+        )
         {
             // Can not place
             Log.Info($"Cannot afford {building.Name}");
             return;
         }
 
-        building.BuildCost.ForEach(cost => ResourceManager.AddResource(cost.Item1, -cost.Item2));
+        if (!overrideAll)
+        {
+            building.BuildCost.ForEach(cost =>
+                ResourceManager.AddResource(cost.Item1, -cost.Item2)
+            );
+        }
 
         Actor buildingActor = new();
         Sprite sprite = new();
         buildingActor.AddComponent(sprite);
 
-        buildingActor.AddComponent(building);
-        world.AddActor(buildingActor);
-
         Spin spin = new();
         buildingActor.AddComponent(spin);
         spin.SpinSpeed = (float)new Random().NextDouble() * 100;
 
-        mousePos.Z = 5;
-        buildingActor.Transform.Position = Input.GetWorldCoordinatesFromScreen(mousePos);
+        buildingActor.Transform.Position = worldPos;
+
+        buildingActor.AddComponent(building);
+        world.AddActor(buildingActor);
 
         ActiveBuildings.Add(building);
         buildingActor.ActorName = building.Name;
+    }
+
+    private Building FindNearestStation(Vector3 worldPos)
+    {
+        Building nearest = ActiveBuildings
+            .Where(x => x.BuildingType == BuildingType.HUMANSTATION)
+            .MinBy(x => Vector3.Distance(worldPos, x.Transform.Position));
+
+        return nearest;
+    }
+
+    private bool IsInRangeOfNearestStation(Vector3 pos)
+    {
+        Building nearest = FindNearestStation(pos);
+
+        if (nearest == null)
+        {
+            return true;
+        }
+
+        return Vector3.Distance(nearest.Transform.Position, pos) <= NearestStationRange;
     }
 }

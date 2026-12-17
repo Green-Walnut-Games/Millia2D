@@ -33,6 +33,7 @@ public class LaserModule : Component
         if (nextFire <= 0)
         {
             nextFire = Cooldown;
+
             Fire();
         }
     }
@@ -43,7 +44,14 @@ public class LaserModule : Component
     {
         var myFaction = Actor.GetComponent<FactionComponent>()?.Faction;
 
-        currentTarget = ShipManager
+        // Figure out if laser modules should alternate.
+
+        List<LaserModule> otherLasers = Actor
+            .GetComponents<LaserModule>()
+            .Where(laser => laser != null && laser != this)
+            .ToList();
+
+        var candidates = ShipManager
             .Health.Where(health =>
                 health != null
                 && health.Transform != null
@@ -53,8 +61,17 @@ public class LaserModule : Component
                 && targetFaction != myFaction
                 && health.Actor.GetComponent<HealthComponent>() != null
             )
-            .MinBy(boid => Vector3.Distance(Transform.Position, boid.Transform.Position))
-            ?.Transform;
+            .ToList();
+
+        var untargetedCandidates = candidates
+            .Where(health => !otherLasers.Any(laser => laser.currentTarget == health.Transform))
+            .ToList();
+
+        var pool = untargetedCandidates.Count > 0 ? untargetedCandidates : candidates;
+
+        currentTarget = pool.MinBy(health =>
+            Vector3.Distance(Transform.Position, health.Transform.Position)
+        )?.Transform;
 
         if (currentTarget == null)
         {

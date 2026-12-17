@@ -1,0 +1,11 @@
+namespace SolarSystemGame;
+
+public enum ShipType
+{
+    HUMANSCOUT,
+    HUMANBATTLECRUISER,
+    HUMANSUPPORT,
+    ALIENSCOUT,
+    ALIENBATTLECRUISER,
+    ALIENSUPPORT,
+}

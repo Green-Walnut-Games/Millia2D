@@ -17,6 +17,7 @@ public class ShipManager
         int maxHealth,
         string texture,
         Faction faction,
+        ShipType type,
         int damage = 5,
         float cooldown = 1,
         float maxRange = 5
@@ -38,7 +39,7 @@ public class ShipManager
         FactionComponent factionComp = new(faction);
         boidActor.AddComponent(factionComp);
 
-        Ship ship = new(boidData, maxHealth, damage, cooldown, maxRange);
+        Ship ship = new(boidData, maxHealth, damage, cooldown, maxRange, type);
         boidActor.AddComponent(ship);
         boid.data = boidData;
 

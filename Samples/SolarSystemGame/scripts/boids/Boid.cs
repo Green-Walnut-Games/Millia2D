@@ -1,4 +1,3 @@
-using System.Drawing;
 using Millia2D;
 using Millia2D.Inputs;
 using Millia2D.Mathematics;
@@ -209,12 +208,15 @@ public class Boid : Component
             return;
         }
 
-        MilliaGame.Instance.DrawLine(
-            Transform.Position,
-            closestEnemy.Transform.Position,
-            Color.White,
-            0.1f
-        );
+        if (
+            Vector3.Distance(closestEnemy.Transform.Position, Transform.Position)
+            > data.EnemyVisionRange
+        )
+        {
+            closestEnemy = null;
+            nearestEnemyForce = Vector3.Zero();
+            return;
+        }
 
         nearestEnemyForce = closestEnemy.Transform.Position - Transform.Position;
     }

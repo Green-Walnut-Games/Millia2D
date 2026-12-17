@@ -62,6 +62,8 @@ public class Scene
 
     internal void Preload()
     {
+        hasStarted = true;
+
         for (int actor = 0; actor < Actors.Count; actor++)
         {
             if (Actors[actor].pendingDestroy)

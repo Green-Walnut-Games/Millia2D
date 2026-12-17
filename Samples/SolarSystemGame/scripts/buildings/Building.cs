@@ -13,19 +13,20 @@ public class Building : Component
 {
     public string Name { get; private set; }
     public string ImagePath { get; private set; }
+    public BuildingType BuildingType { get; private set; }
     public List<(Resource, int)> BuildCost { get; private set; }
     public List<(Resource, int)> ResourceInputs { get; private set; }
     public List<(Resource, int)> ResourceOutputs { get; private set; }
     public HealthComponent Health { get; set; }
-
     public FactionComponent Faction { get; set; }
 
     public Building(Building copy)
     {
         Name = copy.Name;
         ImagePath = copy.ImagePath;
-        BuildCost = new(copy.BuildCost);
+        BuildingType = copy.BuildingType;
 
+        BuildCost = new(copy.BuildCost);
         ResourceInputs = new(copy.ResourceInputs);
         ResourceOutputs = new(copy.ResourceOutputs);
 
@@ -36,6 +37,7 @@ public class Building : Component
     public Building(
         string name,
         string imagePath,
+        BuildingType buildingType,
         int maxHealth,
         Faction faction,
         List<(Resource, int)> buildCost,
@@ -45,6 +47,7 @@ public class Building : Component
     {
         Name = name;
         ImagePath = imagePath;
+        BuildingType = buildingType;
 
         BuildCost = buildCost;
         ResourceInputs = inputs;
@@ -58,8 +61,14 @@ public class Building : Component
     {
         Sprite sprite = Actor.GetComponent<Sprite>();
         sprite.Texture = new(ImagePath);
+        Log.Info($"Loading building with image path: {ImagePath}");
 
         Actor.AddComponent(Health);
+        Health.OnDie += (Transform) =>
+        {
+            BuildingPlacement.ActiveBuildings.Remove(this);
+        };
+
         Actor.AddComponent(Faction);
     }
 }

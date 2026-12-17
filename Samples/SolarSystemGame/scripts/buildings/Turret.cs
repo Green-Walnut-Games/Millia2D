@@ -23,6 +23,7 @@ public class Turret : Building
     public Turret(
         string name,
         string imagePath,
+        BuildingType buildingType,
         int maxHealth,
         Faction faction,
         List<(Resource, int)> buildCost,
@@ -32,7 +33,7 @@ public class Turret : Building
         float cooldown,
         float range
     )
-        : base(name, imagePath, maxHealth, faction, buildCost, inputs, outputs)
+        : base(name, imagePath, buildingType, maxHealth, faction, buildCost, inputs, outputs)
     {
         Damage = damage;
         Cooldown = cooldown;

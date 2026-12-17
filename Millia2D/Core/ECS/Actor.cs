@@ -90,7 +90,7 @@ public class Actor
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <returns></returns>
-    public IEnumerable<Component> GetComponents<T>()
+    public IEnumerable<T> GetComponents<T>()
         where T : Component
     {
         return Components.OfType<T>();
