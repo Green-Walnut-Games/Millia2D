@@ -11,16 +11,36 @@ public class ShipManager
 
     public static Scene MainScene;
 
+    public static Actor SpawnAsteroid(Vector3 startPos, int maxHealth, string texture)
+    {
+        Actor actor = new("Asteroid");
+
+        Sprite spr = new();
+        spr.Texture = new(texture);
+
+        HealthComponent health = new(maxHealth);
+
+        FactionComponent faction = new(FactionType.ORE, []);
+
+        actor.AddComponent(spr);
+        actor.AddComponent(health);
+        actor.AddComponent(faction);
+
+        actor.Transform.Position = startPos;
+
+        MainScene.AddActor(actor);
+
+        return actor;
+    }
+
     public static void SpawnShip(
         Vector3 startPos,
         BoidData boidData,
         int maxHealth,
         string texture,
-        Faction faction,
-        ShipType type,
-        int damage = 5,
-        float cooldown = 1,
-        float maxRange = 5
+        FactionType faction,
+        List<FactionType> targetFactions,
+        ShipType type
     )
     {
         Actor boidActor = new();
@@ -36,17 +56,17 @@ public class ShipManager
         HealthComponent health = new(maxHealth);
         boidActor.AddComponent(health);
 
-        FactionComponent factionComp = new(faction);
+        FactionComponent factionComp = new(faction, targetFactions);
         boidActor.AddComponent(factionComp);
 
-        Ship ship = new(boidData, maxHealth, damage, cooldown, maxRange, type);
+        Ship ship = new(boidData, maxHealth, type);
         boidActor.AddComponent(ship);
         boid.data = boidData;
 
         health.OnDie += (tr) =>
         {
             Boids.Remove(tr);
-            if (factionComp.Faction == Faction.ALIENS)
+            if (factionComp.Faction == FactionType.ALIENS)
             {
                 ResourceManager.AddResource(Resource.CREDITS, 50);
             }

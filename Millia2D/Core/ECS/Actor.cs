@@ -29,6 +29,8 @@ public class Actor
 
     public Transform Transform { get; } = new();
 
+    internal Action? BeforeDestroyAction;
+
     internal bool hasStarted = false;
 
     public Actor(string actorName = "New Actor")
@@ -47,11 +49,8 @@ public class Actor
         Components.Add(component);
         component.Actor = this;
 
-        Log.Info($"ACTOR ADDING NEW COMPONENT: {component}");
-
         if (hasStarted && !component.hasStarted)
         {
-            Log.Info("COMPONENT SHOULD BE DOING INIT");
             component.Preload();
             component.CheckRequiredAttributes();
             component.Load();
@@ -109,6 +108,8 @@ public class Actor
 
     public void DestroyImmediate()
     {
+        BeforeDestroyAction?.Invoke();
+
         // Iterate over copy
         foreach (var c in Components.ToList())
         {

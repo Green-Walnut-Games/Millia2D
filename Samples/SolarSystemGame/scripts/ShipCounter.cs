@@ -10,10 +10,10 @@ public class ShipCounter : Component
     public override void Update(double deltaTime)
     {
         int humans = ShipManager.Boids.Count(b =>
-            b.Actor.GetComponent<FactionComponent>().Faction == Faction.HUMANS
+            b.Actor.GetComponent<FactionComponent>().Faction == FactionType.HUMANS
         );
         int aliens = ShipManager.Boids.Count(b =>
-            b.Actor.GetComponent<FactionComponent>().Faction == Faction.ALIENS
+            b.Actor.GetComponent<FactionComponent>().Faction == FactionType.ALIENS
         );
         shipCountLabel.Text = $"Humans: {humans} Aliens: {aliens}";
     }

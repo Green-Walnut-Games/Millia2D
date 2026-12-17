@@ -5,7 +5,7 @@ namespace SolarSystemGame;
 
 public class Turret : Building
 {
-    LaserModule laser;
+    public LaserModule laser;
     public int Damage { get; set; }
     public float Cooldown { get; set; }
     public float MaxRange { get; set; }
@@ -25,7 +25,8 @@ public class Turret : Building
         string imagePath,
         BuildingType buildingType,
         int maxHealth,
-        Faction faction,
+        FactionType faction,
+        List<FactionType> targets,
         List<(Resource, int)> buildCost,
         List<(Resource, int)> inputs,
         List<(Resource, int)> outputs,
@@ -33,11 +34,22 @@ public class Turret : Building
         float cooldown,
         float range
     )
-        : base(name, imagePath, buildingType, maxHealth, faction, buildCost, inputs, outputs)
+        : base(
+            name,
+            imagePath,
+            buildingType,
+            maxHealth,
+            faction,
+            targets,
+            buildCost,
+            inputs,
+            outputs
+        )
     {
         Damage = damage;
         Cooldown = cooldown;
         MaxRange = range;
+
         laser = new(damage, cooldown, range);
     }
 

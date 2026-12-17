@@ -31,7 +31,7 @@ public class Building : Component
         ResourceOutputs = new(copy.ResourceOutputs);
 
         Health = new(copy.Health.MaxHealth);
-        Faction = new(copy.Faction.Faction);
+        Faction = new(copy.Faction.Faction, copy.Faction.TargetFactions);
     }
 
     public Building(
@@ -39,7 +39,8 @@ public class Building : Component
         string imagePath,
         BuildingType buildingType,
         int maxHealth,
-        Faction faction,
+        FactionType faction,
+        List<FactionType> targetFactions,
         List<(Resource, int)> buildCost,
         List<(Resource, int)> inputs,
         List<(Resource, int)> outputs
@@ -54,7 +55,7 @@ public class Building : Component
         ResourceOutputs = outputs;
 
         Health = new(maxHealth);
-        Faction = new(faction);
+        Faction = new(faction, targetFactions);
     }
 
     public override void Preload()

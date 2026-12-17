@@ -42,7 +42,7 @@ public class LaserModule : Component
 
     public void Fire()
     {
-        var myFaction = Actor.GetComponent<FactionComponent>()?.Faction;
+        var myFaction = Actor.GetComponent<FactionComponent>();
 
         // Figure out if laser modules should alternate.
 
@@ -58,7 +58,7 @@ public class LaserModule : Component
                 && health.Actor != null
                 && health.Actor.GetComponent<FactionComponent>() is { Faction: var targetFaction }
                 && targetFaction != null
-                && targetFaction != myFaction
+                && myFaction.TargetFactions.Contains(targetFaction)
                 && health.Actor.GetComponent<HealthComponent>() != null
             )
             .ToList();
@@ -86,7 +86,7 @@ public class LaserModule : Component
 
         Color colorToShoot = Color.Green;
 
-        if (Actor.GetComponent<FactionComponent>().Faction == Faction.ALIENS)
+        if (Actor.GetComponent<FactionComponent>().Faction == FactionType.ALIENS)
         {
             colorToShoot = Color.Red;
         }

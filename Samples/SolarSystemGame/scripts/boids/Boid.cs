@@ -1,3 +1,4 @@
+using System.Drawing;
 using Millia2D;
 using Millia2D.Inputs;
 using Millia2D.Mathematics;
@@ -19,13 +20,14 @@ public class Boid : Component
         10f,
         0.1f,
         0,
-        10
+        10,
+        150
     );
     public int id;
     HashSet<Transform> allBoids = new();
 
     public Vector3 velocity { get; private set; } = new();
-    public BoidData data = new BoidData(2, 5, 6, 100, 7.5f, 60f, 10f, 0.1f, 0, 10);
+    public BoidData data = new BoidData(2, 5, 6, 100, 7.5f, 60f, 10f, 0.1f, 0, 10, 150);
 
     Vector3 separation = new();
     Vector3 cohesion = new();
@@ -67,7 +69,7 @@ public class Boid : Component
             + cohesion * data.CohesionStrength
             + alignment * data.AlignmentStrength
             + toMouse * data.ToMouseStrength
-            + nearestEnemyForce * data.CohesionStrength;
+            + nearestEnemyForce * data.TargetFollowStrength;
         velocity +=
             finalVelocity * (float)deltaTime * 0.01f
             - new Vector3(velocity.X * data.Friction, velocity.Y * data.Friction);
@@ -79,7 +81,27 @@ public class Boid : Component
 
         Transform.Position += velocity;
 
-        RotateToVelocity();
+        if (closestTarget == null)
+        {
+            RotateToVelocity();
+        }
+        else
+        {
+            RotateToTarget();
+        }
+    }
+
+    private void RotateToTarget()
+    {
+        if (closestTarget == null)
+            return;
+
+        Vector3 dirToTarget = closestTarget.Transform.Position - Transform.Position;
+
+        float radians = MathF.Atan2(dirToTarget.Y, dirToTarget.X);
+        float deg = radians * (180f / MathF.PI);
+
+        Transform.Rotation = new Vector3(0, 0, deg - 90);
     }
 
     private void RotateToVelocity()
@@ -134,6 +156,10 @@ public class Boid : Component
     {
         return allBoids
             .Where(boid => Vector3.Distance(boid.Position, Transform.Position) < range)
+            .Where(boid =>
+                boid.Actor.GetComponent<FactionComponent>().Faction
+                == Actor.GetComponent<FactionComponent>().Faction
+            )
             .Where(x => x != Transform)
             .ToList();
     }
@@ -185,39 +211,53 @@ public class Boid : Component
         alignment = sum - velocity;
     }
 
+    Transform closestTarget;
+
     private void GoToNearestEnemy()
     {
-        Faction myFaction = Actor.GetComponent<FactionComponent>().Faction;
+        FactionComponent myFaction = Actor.GetComponent<FactionComponent>();
         List<Transform> allEnemies = ShipManager
             .Health.Where(x =>
                 x != null
                 && x.Actor != null
                 && x.Actor.GetComponent<FactionComponent>() != null
-                && x.Actor.GetComponent<FactionComponent>().Faction != myFaction
+                && myFaction.TargetFactions.Contains(
+                    x.Actor.GetComponent<FactionComponent>().Faction
+                )
             )
             .Select(x => x.Transform)
             .ToList();
 
-        var closestEnemy = allEnemies.MinBy(x =>
+        closestTarget = allEnemies.MinBy(x =>
             Vector3.Distance(x.Transform.Position, Transform.Position)
         );
 
-        if (closestEnemy == null)
+        if (Actor.GetComponent<FactionComponent>().Faction == FactionType.HUMANS)
+        {
+            MilliaGame.Instance.DrawLine(
+                Transform.Position,
+                closestTarget.Transform.Position,
+                Color.White,
+                0.1f
+            );
+        }
+
+        if (closestTarget == null)
         {
             nearestEnemyForce = Vector3.Zero();
             return;
         }
 
         if (
-            Vector3.Distance(closestEnemy.Transform.Position, Transform.Position)
+            Vector3.Distance(closestTarget.Transform.Position, Transform.Position)
             > data.EnemyVisionRange
         )
         {
-            closestEnemy = null;
+            closestTarget = null;
             nearestEnemyForce = Vector3.Zero();
             return;
         }
 
-        nearestEnemyForce = closestEnemy.Transform.Position - Transform.Position;
+        nearestEnemyForce = closestTarget.Transform.Position - Transform.Position;
     }
 }

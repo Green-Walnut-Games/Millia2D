@@ -25,29 +25,32 @@ public class BuildingPlacement : Component
             "Generator",
             "assets/ships/humans/torpedo.png",
             BuildingType.HUMANGENERATOR,
-            500,
-            Faction.HUMANS,
-            [(Resource.CREDITS, 500)],
+            50,
+            FactionType.HUMANS,
+            [FactionType.ALIENS],
+            [(Resource.CREDITS, 50)],
             [],
-            [(Resource.CREDITS, 500)]
+            [(Resource.CREDITS, 7)]
         ),
         new Building(
             "Station",
             "assets/ships/humans/station.png",
             BuildingType.HUMANSTATION,
-            1000,
-            Faction.HUMANS,
-            [(Resource.CREDITS, 750)],
-            [(Resource.CREDITS, 50)],
-            [(Resource.FOOD, 100)]
+            100,
+            FactionType.HUMANS,
+            [FactionType.ALIENS],
+            [(Resource.CREDITS, 125)],
+            [(Resource.CREDITS, 5)],
+            [(Resource.FOOD, 10)]
         ),
         new Turret(
             "Turret",
             "assets/ships/humans/frigate.png",
             BuildingType.HUMANTURRET,
-            500,
-            Faction.HUMANS,
-            [(Resource.CREDITS, 200)],
+            50,
+            FactionType.HUMANS,
+            [FactionType.ALIENS],
+            [(Resource.CREDITS, 20)],
             [],
             [],
             15,
@@ -55,27 +58,42 @@ public class BuildingPlacement : Component
             20
         ),
         new Shipyard(
+            "Miner",
+            "assets/ships/humans/miner.png",
+            BuildingType.HUMANSHIPYARD,
+            50,
+            FactionType.HUMANS,
+            [FactionType.ORE],
+            [(Resource.CREDITS, 300)],
+            [],
+            [(Resource.ORE, 10)],
+            5,
+            ShipType.HUMANMINER
+        ),
+        new Shipyard(
             "Scout Shipyard",
             "assets/ships/humans/dreadnought.png",
             BuildingType.HUMANSHIPYARD,
-            2500,
-            Faction.HUMANS,
-            [(Resource.CREDITS, 1000)],
+            250,
+            FactionType.HUMANS,
+            [FactionType.ALIENS],
+            [(Resource.CREDITS, 100)],
             [],
             [],
-            1,
+            5,
             ShipType.HUMANSCOUT
         ),
         new Shipyard(
             "Battlecruiser Shipyard",
             "assets/ships/humans/dreadnought.png",
             BuildingType.HUMANSHIPYARD,
-            2500,
-            Faction.HUMANS,
-            [(Resource.CREDITS, 1000)],
+            250,
+            FactionType.HUMANS,
+            [FactionType.ALIENS],
+            [(Resource.CREDITS, 100), (Resource.ORE, 50)],
             [],
             [],
-            1,
+            30,
             ShipType.HUMANBATTLECRUISER
         ),
     ];
@@ -196,31 +214,6 @@ public class BuildingPlacement : Component
             {
                 ResourceManager.AddResource(res.Item1, res.Item2);
             }
-
-            if (building is Shipyard)
-            {
-                Shipyard yard = (Shipyard)building;
-                for (int i = 0; i < yard.ShipsPerTick; i++)
-                {
-                    if (ResourceManager.GetResource(Resource.CREDITS) < 500)
-                    {
-                        continue;
-                    }
-
-                    ShipManager.SpawnShip(
-                        yard.Transform.Position,
-                        Boid.defaultBoidData,
-                        100,
-                        "assets/ships/humans/scout.png",
-                        Faction.HUMANS,
-                        yard.TypeToProduce,
-                        10,
-                        1.25f,
-                        10
-                    );
-                    ResourceManager.AddResource(Resource.CREDITS, -500);
-                }
-            }
         }
 
         SpawnEnemyScout();
@@ -229,7 +222,7 @@ public class BuildingPlacement : Component
     private static void SpawnEnemyScout()
     {
         Random rnd = new();
-        BoidData alienData = new(2, 15, 10, 15, 5, 25f, 0, 0.125f, 0, 20);
+        BoidData alienData = new(2, 15, 10, 15, 5, 25f, 0, 0.125f, 0, 20, 25);
 
         for (int i = 0; i < 2; i++)
         {
@@ -241,11 +234,9 @@ public class BuildingPlacement : Component
                 alienData,
                 25,
                 "assets/ships/aliens/scout.png",
-                Faction.ALIENS,
-                ShipType.ALIENSCOUT,
-                2,
-                0.35f,
-                5
+                FactionType.ALIENS,
+                new List<FactionType>([FactionType.HUMANS]),
+                ShipType.ALIENSCOUT
             );
         }
     }

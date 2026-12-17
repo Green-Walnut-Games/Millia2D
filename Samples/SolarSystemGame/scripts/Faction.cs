@@ -1,7 +1,8 @@
 namespace SolarSystemGame;
 
-public enum Faction
+public enum FactionType
 {
     HUMANS,
     ALIENS,
+    ORE,
 }

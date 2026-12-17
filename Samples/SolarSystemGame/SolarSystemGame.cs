@@ -2,6 +2,7 @@ using System.Drawing;
 using Millia2D;
 using Millia2D.Animation;
 using Millia2D.Inputs;
+using Millia2D.Mathematics;
 using Millia2D.Rendering;
 using Millia2D.UI;
 
@@ -33,9 +34,6 @@ public class SolarSystemGame : MilliaGame
 
     private void SetupWorld()
     {
-        SpawnEarth();
-        SpawnSun();
-
         Actor playerControls = new();
 
         BuildingPlacement placement = new(world);
@@ -77,6 +75,10 @@ public class SolarSystemGame : MilliaGame
         timeScale.AddComponent(timeLabel);
 
         ShipManager.MainScene = world;
+
+        SpawnEarth();
+        SpawnSun();
+        SpawnAsteroids();
 
         world.AddActor(playerControls);
         world.AddActor(selectedLabelActor);
@@ -122,5 +124,55 @@ public class SolarSystemGame : MilliaGame
         sun.Transform.Position = new(0, 0, -100);
 
         world.AddActor(sun);
+    }
+
+    private void SpawnAsteroids()
+    {
+        int count = 100;
+
+        float innerRadius = 50f;
+        float outerRadius = 80;
+        float minScale = 0.5f;
+        float maxScale = 2.0f;
+        float zDepth = 0f;
+
+        Random rnd = new();
+
+        for (int i = 0; i < count; i++)
+        {
+            int randToTen = (int)MathF.Ceiling((float)rnd.NextDouble() * 10f);
+            string texturePath = $"assets/asteroids/asteroid_{randToTen}.png";
+
+            float angle = rnd.NextSingle() * MathF.Tau; // 0 to 2*PI
+
+            float t = rnd.NextSingle();
+            float radius = MathF.Sqrt(
+                innerRadius * innerRadius
+                    + t * (outerRadius * outerRadius - innerRadius * innerRadius)
+            );
+
+            float x = MathF.Cos(angle) * radius;
+            float y = MathF.Sin(angle) * radius;
+            float scale = minScale + rnd.NextSingle() * (maxScale - minScale);
+
+            Actor asteroid = ShipManager.SpawnAsteroid(
+                new Vector3(x, y, zDepth),
+                (int)(scale * 200),
+                texturePath
+            );
+
+            asteroid.Transform.Position = new Vector3(x, y, zDepth);
+            asteroid.Transform.Rotation = new Vector3(0, 0, rnd.NextSingle() * 360f);
+            asteroid.Transform.Scale = new Vector3(scale, scale, scale);
+
+            if (rnd.NextSingle() < 0.7f)
+            {
+                Spin spin = new();
+                asteroid.AddComponent(spin);
+                spin.SpinSpeed = (rnd.NextSingle() * 2f - 1f) * 25f;
+            }
+
+            world.AddActor(asteroid);
+        }
     }
 }

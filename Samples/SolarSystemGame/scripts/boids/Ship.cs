@@ -15,25 +15,12 @@ public class Ship : Component
     public Boid Boid { get; private set; }
     public BoidData BoidData { get; set; }
     public HealthComponent Health { get; private set; }
-    public int Damage { get; set; }
-    public float Cooldown { get; set; }
-    public float MaxRange { get; set; }
     public ShipType ShipType { get; private set; }
 
-    public Ship(
-        BoidData boidData,
-        int maxHealth,
-        int damage,
-        float cooldown,
-        float maxRange,
-        ShipType type
-    )
+    public Ship(BoidData boidData, int maxHealth, ShipType type)
     {
         BoidData = boidData;
         Health = new(maxHealth);
-        Damage = damage;
-        Cooldown = cooldown;
-        MaxRange = maxRange;
         ShipType = type;
     }
 
@@ -42,8 +29,8 @@ public class Ship : Component
         switch (ShipType)
         {
             case ShipType.HUMANBATTLECRUISER:
-                LaserModule laser = new(Damage, Cooldown, MaxRange);
-                LaserModule laser2 = new(Damage, Cooldown, MaxRange);
+                LaserModule laser = new(15, 1, 20);
+                LaserModule laser2 = new(15, 1, 20);
 
                 Actor.AddComponent(laser);
                 Actor.AddComponent(laser2);
@@ -53,8 +40,27 @@ public class Ship : Component
                 Actor.GetComponent<Sprite>().Texture = new("assets/ships/humans/battlecruiser.png");
 
                 break;
+            case ShipType.HUMANMINER:
+                LaserModule miningLaser = new(1, 0.1f, 5);
+                Actor.GetComponent<FactionComponent>().TargetFactions = [FactionType.ORE];
+
+                BoidData data = BoidData;
+                data.EnemyVisionRange = 100f;
+                data.AlignmentStrength = 0f;
+                data.CohesionStrength = 0f;
+                data.SeparationStrength = 10;
+                data.SeparationRange = 10;
+
+                BoidData = data;
+
+                Actor.AddComponent(miningLaser);
+
+                Actor.GetComponent<Sprite>().Texture = new("assets/ships/humans/miner.png");
+
+                Health = new(50);
+                break;
             default:
-                laser = new(Damage, Cooldown, MaxRange);
+                laser = new(5, 0.75f, 10);
                 Actor.AddComponent(laser);
                 break;
         }
