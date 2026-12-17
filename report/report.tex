@@ -1,5 +1,21 @@
-\documentclass{article}
+\documentclass{journal}
 \usepackage{graphicx} % Required for inserting images
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{url}
+
+\lstdefinestyle{sharpc}{
+  language=[Sharp]C,
+  frame=lr,
+  rulecolor=\color{blue!80!black},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!70!black},
+  breaklines=true,
+  showstringspaces=false
+}
+\lstset{style=sharpc}
 
 \begin{document}
 
@@ -7,37 +23,185 @@
 
 \section{Introduction}
 
-\section{Millia2D's goal}
+\subsection{Background}
 
-\section{Benchmarking performance}
+A game engine is a piece of software which allows developers to create custom immersive experiences, such as games.
+Each game engine provides common functionality:
+\begin{itemize}
+      \item Rendering
+      \item Input
+      \item Window management
+      \item Profiling
+      \item Resource management and caching
+\end{itemize}
+
+A general purpose game engine is able to create a wide range of games, however it often doesn't have great support
+for any one genre of games, as they have to support any.
+
+Taking Unity for example, it has features that support 2D, 3D, compute shaders, terrain, neural networks, multiplayer.
+But a big issue is that Unity provides so much it can often feel overwhelming, and sometimes even a detriment when
+there are so many things.
+
+A popular genre of games is Simulation and Management. These are games where you manage a colony, city or similar
+whilst trying to grow as big as possible.
+
+Songs of Syx (SoS) is a colony builder - you construct structures, manage your population by satisfying their needs,
+and your goal is to grow as much as possible and take over other territories or reach diplomacy.
+Each colonist has skills, preferences, jobs and needs. The simulation handles what each person is doing each
+simulation frame, and games can often reach populations in the thousands.
+The team behind SoS has created a custom Java-based engine in order to better handle these large numbers -
+doing this in standard engines like Godot or Unity can be harder, as there are a lot of features you would not need.
+
+Rimworld is very similar to SoS in that it is also a colony builder, however it goes much more into per-pawndepth.
+Unlike SoS, each colonist may have different injuries in each part of their body, which affects any activity they may
+do. Colonies usually get to between 100 to 200 colonists, and the systems managing each colonist are far deeper than SoS.
+
+Rimworld has been written in Unity for most of its life, but they are recently converting to their custom
+\lstinline{Waylith} engine \cite{WaylithAnnouncement} - based on their pre-release performance metrics, their new engine has increased performance
+by 2.2x in colonies that progressed far into the game. Whilst I don't have access to the Waylith engine,
+this is likely because they built custom tools and architecture to support many thousands of actors, whilst being
+easier to use than Unity or Unity DOTS.
+
+Cities: Skylines is a city builder, where you try to grow a city as much as possible by building roads, managing traffic,
+zoning different areas as residential, industry, etc. Each person is simulated so they have a job, family, residence,
+place of work, and actually travel to work via car, bicycle, or public transport. They have built custom systems
+alongside Unity to support these large numbers of agents - Cities: Skylines cities can often reach above 100,000 population.
+
+In each case, reaching this scale of simulation required engine-level or bespoke engineering outside what general-purpose
+engines already provide. This raises the question: To what extent can a data-oriented component layer allow an object-oriented
+engine to simulate thousands of agents at high FPS, and what is the cost in API complexity?
+
+\subsection{Aims}
+
+Millia2D aims to create a user-friendly API for game developers to use to create games focused on
+large numbers of agents. Examples of these games include:
+\begin{itemize}
+      \item Songs of Syx
+      \item Rimworld
+      \item Cities: Skylines
+\end{itemize}
+
+What makes these games special is that developers often write entirely bespoke systems to handle
+these large numbers of agents.
+
+
+
+\subsection{Objectives and Metrics}
+
+The goal of Millia2D is to be able to support 10,000 agents at 60 FPS (1\% lows).
+The project aims to keep the API complexity down, and will evaluate different approaches based on their
+performance and the complexity.
+
+A benchmark game will be built with base Millia2D, then the engine will be modified with improvements,
+and benchmarking will be carried out again. This will provide measurable results with which we can compare
+with our target, and the initial state of Millia2D.
+
+\subsection{Scope}
+
+% Background
+% what is missing or hard in industry
+
+% aim and question
+% objective/metrics
+% scope
+
+
+
+% Talk about the goal of Millia2D here
+
+\section{Literature review}
+\subsection{Entity Component System}
+\subsection{Unity}
+\subsubsection{Unity DOTS}
+\subsubsection{Unity Job System}
+\subsection{Multithreading}
+
+\section{Chapter 1 - Core Engine}
+
+% Talk about the game loop, how creating games with Millia works
+
+Creating a game engine is a complicated task. There are many sections of an engine which every developer expects. Some examples are scene management, game loops, resource loading and caching, rendering -
+the list can go on.
+
+Millia2D uses OpenTK, which is a C\# wrapper around OpenGL. This is used for rendering and window management.
+Using this framework, it makes sense for the first step in creating Millia2D to be creating the window management system.
+
+OpenTK was chosen instead of other alternatives because of its simplicity and many learning resources online.
+The bulk of Millia2D's work will be handled at simulation level and not rendering level, so OpenTK just needs to be simple.
+
+\subsection{Window Management}
+
+One could easily just inherit from OpenTK's window class and let the users perform all the low-level OpenTK calls.
+In some cases, this might be acceptable, however we want a clearly defined user API for our game engine, so the approach I have taken
+is to create a custom \lstinline{Window} class:
+
+\begin{lstlisting}
+public class Window
+{
+    internal OTKWindow otk_Window;
+
+    // Custom API methods here...
+}
+\end{lstlisting}
+
+Each Millia2D window holds a reference to an OpenTK window - this is not accessible by the public and is used in custom methods.
+
+An instance of \lstinline{MilliaGame} is required to create a window - this instance will be used throughout the game for holding
+future methods and objects, however now it just creates a new \lstinline{Window} when the program is started:
+
+% Keeps code block on one page so it doesn't get split
+\noindent
+\begin{minipage}{\linewidth}
+      \begin{lstlisting}
+public class MilliaGame
+{
+      public Window Window { get; private set; }
+
+      // ...
+
+      public MilliaGame(int width = 800, int height = 600, string title = "Millia2D Game")
+      {
+            Window = new Window(width, height, title);
+      }
+}
+\end{lstlisting}
+\end{minipage}
+
+The \lstinline{Window} class will have methods in the future such as setting the background colour,
+but for now it just creates a blank window.
+
+\subsection{Rendering}
+
+Rendering is a critical part of any engine. It provides a way to display graphics to the screen, so we need to create our own.
+
+% How in detail do I have to go about VBOs, VAOs?
+
+To render anything in OpenGL, we need to set up Vertex Buffer Objects (VBOs) and Vertex Array Objects (VAOs).
+These tell our graphics card what it needs to render where.
+
+To define something that needs to be drawn, we can define a \lstinline{Sprite} class, which holds
+reference to a texture loaded from a file. The renderer can then iterate through all registered \lstinline{Sprites}
+and send each one to the graphics card to be rendered.
+
+Before a \lstinline{Sprite} can show on screen, we need to set up shaders, which are GPU programs which put simply calculate the
+vertex positions and colours of anything sent to the GPU.
+
+\section{Chapter 2 - Benchmark Scenarios}
+
+% Talk about the solar system game, why it works for measuring performance.
 
 The first benchmark will be a boids simulation.
 This will test some basic many-agent performance metrics with some relatively basic rules.
 
 Metrics to evaluate:
-- boids
-- total time taken to perform one update cycle
-- 0.1%, 1% and 5% hi-lo FPS
-- tested with 100, 500, 1,000, 5,000, 10,000 boids
-- total lines used to code boids simulation
-- solar system battler
-- max number of ships still at 60 FPS
-- 0.1%, 1% and 5% hi-lo FPS
-- total lines used to code main game simulations
-
-\subsection{Benchmark simulation - "Boids"}
-
-\subsubsection{Design brief}
-
-\subsubsection{Performance analysis}
+\begin{itemize}
+      \item max number of ships still at 60 FPS
+      \item  0.1\%, 1\% and 5\% high-low FPS
+      \item total lines used to code main game simulations
+\end{itemize}
 
 \subsection{Benchmark simulation - "Solar System Battle"}
-
-\subsubsection{Game design brief}
-
-\subsubsection{Performance analysis}
-
-\subsection{"Boids"}
+\subsubsection{"Boids"}
 
 "Boids" is the name of the algorithm simulating emergent flocking behaviour often seen in birds or other animals.
 This simulation is composed of a few simple rules which each "boid", or individual, follows.
@@ -55,29 +219,21 @@ The rules are as follows:
 This algorithm is good for benchmarking basic many-agent simulations because it requires the boids to interact with each other
 every frame, and we can directly measure perforance relative to the number of boids active.
 
-\section{Literature review}
+\section{Chapter 3 - Research Improvements}
 
-\subsection{Entity Component System}
+\section{Benchmarking performance}
 
-\subsection{Unity}
 
-\subsubsection{Unity DOTS}
 
-\subsubsection{Unity Job System}
-
-\subsubsection{Unity Job System}
-
-\subsection{Multithreading}
+\subsubsection{Game design brief}
+\subsubsection{Performance analysis}
 
 \section{Millia2D design brief}
-
 \subsection{General architecture}
-
 \subsection{Game loop}
-
 \subsection{Research implementation plan}
 
-\bibliographystyle{plain}
+\bibliographystyle{plainurl}
 \bibliography{references}
 
 \end{document}

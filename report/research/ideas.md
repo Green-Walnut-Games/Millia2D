@@ -58,6 +58,8 @@ We can still have some sort of entity table which holds references to components
 
 Systems will be able to be used to query `DataComponents` (could it be made to work for normal components as well?)
 
+A system will iterate over all specific DataComponents, whilst still having access to the `Actor` workflow and able to interact with the rest of the engine normally.
+
 This way, for trivial tasks you can still have a single object handle code and data, whilst for larger stuff you may want to use entities with data components instead.
 
 You will also be able to mix and match these. Hopefully.
