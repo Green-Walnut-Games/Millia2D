@@ -1,3 +1,4 @@
+using System.Drawing;
 using Millia2D;
 using Millia2D.Inputs;
 using Millia2D.Mathematics;
@@ -9,17 +10,29 @@ namespace SolarSystemGame;
 /// </summary>
 public class Boid : Component
 {
-    public static BoidData defaultBoidData = new BoidData(2, 5, 6, 100, 7.5f, 60f, 10f, 0.1f, 0);
+    public static BoidData defaultBoidData = new BoidData(
+        2,
+        5,
+        6,
+        100,
+        7.5f,
+        60f,
+        10f,
+        0.1f,
+        0,
+        10
+    );
     public int id;
     HashSet<Transform> allBoids = new();
 
     public Vector3 velocity { get; private set; } = new();
-    public BoidData data = new BoidData(2, 5, 6, 100, 7.5f, 60f, 10f, 0.1f, 0);
+    public BoidData data = new BoidData(2, 5, 6, 100, 7.5f, 60f, 10f, 0.1f, 0, 10);
 
     Vector3 separation = new();
     Vector3 cohesion = new();
     Vector3 alignment = new();
     Vector3 toMouse = new();
+    Vector3 nearestEnemyForce = new();
 
     public Boid(ref HashSet<Transform> boids, BoidData? newData = null)
     {
@@ -37,6 +50,7 @@ public class Boid : Component
         Cohesion();
         Alignment();
         EdgeSteering();
+        GoToNearestEnemy();
 
         Vector3 mouseWorldPos = Input.GetWorldCoordinatesFromScreen(Input.GetMousePosition());
         if (!float.IsNaN(mouseWorldPos.X) && Input.IsMouseButtonDown(MouseButton.Left))
@@ -53,7 +67,8 @@ public class Boid : Component
             separation * data.SeparationStrength
             + cohesion * data.CohesionStrength
             + alignment * data.AlignmentStrength
-            + toMouse * data.ToMouseStrength;
+            + toMouse * data.ToMouseStrength
+            + nearestEnemyForce * data.CohesionStrength;
         velocity +=
             finalVelocity * (float)deltaTime * 0.01f
             - new Vector3(velocity.X * data.Friction, velocity.Y * data.Friction);
@@ -169,5 +184,38 @@ public class Boid : Component
             sum /= nearbyBoids.Count;
 
         alignment = sum - velocity;
+    }
+
+    private void GoToNearestEnemy()
+    {
+        Faction myFaction = Actor.GetComponent<FactionComponent>().Faction;
+        List<Transform> allEnemies = ShipManager
+            .Health.Where(x =>
+                x != null
+                && x.Actor != null
+                && x.Actor.GetComponent<FactionComponent>() != null
+                && x.Actor.GetComponent<FactionComponent>().Faction != myFaction
+            )
+            .Select(x => x.Transform)
+            .ToList();
+
+        var closestEnemy = allEnemies.MinBy(x =>
+            Vector3.Distance(x.Transform.Position, Transform.Position)
+        );
+
+        if (closestEnemy == null)
+        {
+            nearestEnemyForce = Vector3.Zero();
+            return;
+        }
+
+        MilliaGame.Instance.DrawLine(
+            Transform.Position,
+            closestEnemy.Transform.Position,
+            Color.White,
+            0.1f
+        );
+
+        nearestEnemyForce = closestEnemy.Transform.Position - Transform.Position;
     }
 }

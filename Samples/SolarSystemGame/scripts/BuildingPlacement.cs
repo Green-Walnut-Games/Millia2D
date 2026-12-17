@@ -152,7 +152,7 @@ public class BuildingPlacement : Component
     private static void SpawnEnemyScout()
     {
         Random rnd = new();
-        BoidData alienData = new(2, 15, 10, 15, 5, 25f, 0, 0.125f, 0);
+        BoidData alienData = new(2, 15, 10, 15, 5, 25f, 0, 0.125f, 0, 20);
 
         for (int i = 0; i < 2; i++)
         {

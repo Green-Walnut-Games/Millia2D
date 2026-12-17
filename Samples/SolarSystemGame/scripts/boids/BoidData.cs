@@ -9,7 +9,8 @@ public struct BoidData
         float alignmentStrength,
         float toMouseStrength,
         float maxSpeed,
-        float friction
+        float friction,
+        float enemyVisionRange
     )
     {
         SeparationRange = separationRange;
@@ -21,6 +22,7 @@ public struct BoidData
         ToMouseStrength = toMouseStrength;
         MaxSpeed = maxSpeed;
         Friction = friction;
+        EnemyVisionRange = enemyVisionRange;
     }
 
     public float SeparationRange { get; set; } = 2f;
@@ -33,4 +35,5 @@ public struct BoidData
     public float ToMouseStrength { get; set; } = 10f;
     public float MaxSpeed { get; set; } = 0.1f;
     public float Friction { get; set; } = 0f;
+    public float EnemyVisionRange { get; set; } = 10f;
 }
