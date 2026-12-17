@@ -98,21 +98,14 @@ public class Shipyard : Building
 
     private void WorkOnShip()
     {
-        if (ResourceManager.GetResource(Resource.CREDITS) < 500)
-        {
-            return;
-        }
-
         ShipManager.SpawnShip(
             Transform.Position,
             Boid.defaultBoidData,
             100,
             "assets/ships/humans/scout.png",
-            FactionType.HUMANS,
-            [FactionType.ALIENS],
+            Faction.Faction,
+            Faction.TargetFactions,
             TypeToProduce
         );
-
-        ResourceManager.AddResource(Resource.CREDITS, -500);
     }
 }

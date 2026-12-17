@@ -120,11 +120,12 @@ public class Boid : Component
     private void EdgeSteering()
     {
         float bounceVel = 0.05f;
+        float maxRangeOutside = 100;
 
-        float distanceToLeft = Math.Abs(Transform.Position.X - -40);
-        float distanceToRight = Math.Abs(Transform.Position.X - 40);
-        float distanceToTop = Math.Abs(Transform.Position.Y - 40);
-        float distanceToBottom = Math.Abs(Transform.Position.Y - -40);
+        float distanceToLeft = Math.Abs(Transform.Position.X - -maxRangeOutside);
+        float distanceToRight = Math.Abs(Transform.Position.X - maxRangeOutside);
+        float distanceToTop = Math.Abs(Transform.Position.Y - maxRangeOutside);
+        float distanceToBottom = Math.Abs(Transform.Position.Y - -maxRangeOutside);
 
         dirToWall = Vector3.Zero();
 

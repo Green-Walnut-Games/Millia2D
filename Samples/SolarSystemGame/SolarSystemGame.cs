@@ -28,7 +28,7 @@ public class SolarSystemGame : MilliaGame
 
         foreach (var pair in StartingResources)
         {
-            ResourceManager.AddResource(pair.Item1, pair.Item2);
+            Resources.Player.AddResource(pair.Item1, pair.Item2);
         }
     }
 
@@ -38,6 +38,9 @@ public class SolarSystemGame : MilliaGame
 
         BuildingPlacement placement = new(world);
         playerControls.AddComponent(placement);
+
+        EnemyBuilding enemyBuilding = new(placement);
+        playerControls.AddComponent(enemyBuilding);
 
         Actor selectedLabelActor = new();
         Label selectedBuildingLabel = new();
@@ -50,6 +53,14 @@ public class SolarSystemGame : MilliaGame
 
         ResourcesUI ui = new();
         playerControls.AddComponent(ui);
+
+        Actor enemyResourcesActor = new("Enemy resources");
+        EnemyResourcesUI enemyUI = new();
+        Label enemyResourceLabel = new();
+        enemyUI.resourcesLabel = enemyResourceLabel;
+        enemyResourceLabel.Anchor = SolarSystemGenerator.UIAnchor.BOTTOMRIGHT;
+        enemyResourcesActor.AddComponent(enemyUI);
+        enemyResourcesActor.AddComponent(enemyResourceLabel);
 
         Grid grid = new();
         playerControls.AddComponent(grid);
@@ -84,6 +95,7 @@ public class SolarSystemGame : MilliaGame
         world.AddActor(selectedLabelActor);
         world.AddActor(shipsActor);
         world.AddActor(timeScale);
+        world.AddActor(enemyResourcesActor);
         AddScene(world);
     }
 

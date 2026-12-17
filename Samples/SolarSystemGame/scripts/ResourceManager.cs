@@ -1,10 +1,16 @@
 namespace SolarSystemGame;
 
-public static class ResourceManager
+public static class Resources
 {
-    public static Dictionary<Resource, int> Resources { get; private set; } = new();
+    public static ResourceManager Player { get; } = new();
+    public static ResourceManager Enemy { get; } = new();
+}
 
-    public static int GetResource(Resource res)
+public class ResourceManager
+{
+    public Dictionary<Resource, int> Resources { get; private set; } = new();
+
+    public int GetResource(Resource res)
     {
         if (!Resources.ContainsKey(res))
         {
@@ -14,7 +20,7 @@ public static class ResourceManager
         return Resources[res];
     }
 
-    public static void AddResource(Resource res, int num)
+    public void AddResource(Resource res, int num)
     {
         if (!Resources.ContainsKey(res))
         {

@@ -169,6 +169,10 @@ internal class Renderer
         for (int i = 0; i < Sprites.Count; i++)
         {
             Sprite sprite = Sprites[i];
+            if (sprite.Actor != null && !sprite.Actor.Active)
+            {
+                continue;
+            }
 
             RenderFrameSprite(sprite);
         }

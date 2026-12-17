@@ -66,7 +66,7 @@ public class Scene
 
         for (int actor = 0; actor < Actors.Count; actor++)
         {
-            if (Actors[actor].pendingDestroy)
+            if (Actors[actor].pendingDestroy || !Actors[actor].Active)
                 continue;
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)
             {
@@ -81,7 +81,7 @@ public class Scene
     {
         for (int actor = 0; actor < Actors.Count; actor++)
         {
-            if (Actors[actor].pendingDestroy)
+            if (Actors[actor].pendingDestroy || !Actors[actor].Active)
                 continue;
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)
             {
@@ -96,7 +96,7 @@ public class Scene
     {
         for (int actor = 0; actor < Actors.Count; actor++)
         {
-            if (Actors[actor].pendingDestroy)
+            if (Actors[actor].pendingDestroy || !Actors[actor].Active)
                 continue;
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)
             {
@@ -111,7 +111,7 @@ public class Scene
     {
         for (int actor = 0; actor < Actors.Count; actor++)
         {
-            if (Actors[actor].pendingDestroy)
+            if (Actors[actor].pendingDestroy || !Actors[actor].Active)
                 continue;
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)
             {
@@ -126,7 +126,7 @@ public class Scene
     {
         for (int actor = 0; actor < Actors.Count; actor++)
         {
-            if (Actors[actor].pendingDestroy)
+            if (Actors[actor].pendingDestroy || !Actors[actor].Active)
                 continue;
 
             for (int comp = 0; comp < Actors[actor].Components.Count; comp++)

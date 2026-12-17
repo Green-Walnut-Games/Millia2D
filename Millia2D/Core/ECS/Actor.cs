@@ -12,6 +12,8 @@ public class Actor
     /// </summary>
     public Guid GUID { get; private set; }
 
+    public bool Active { get; set; } = true;
+
     /// <summary>
     /// Human-readable actor name to be used in-game.
     /// </summary>

@@ -12,7 +12,22 @@ public class ResourcesUI : Component
         string final = "";
         foreach (var res in Enum.GetValues(typeof(Resource)))
         {
-            final += $"{res}: {ResourceManager.GetResource((Resource)res)} ";
+            final += $"{res}: {Resources.Player.GetResource((Resource)res)} ";
+        }
+        resourcesLabel.Text = final;
+    }
+}
+
+public class EnemyResourcesUI : Component
+{
+    public Label resourcesLabel;
+
+    public override void Update(double deltaTime)
+    {
+        string final = "";
+        foreach (var res in Enum.GetValues(typeof(Resource)))
+        {
+            final += $"{res}: {Resources.Enemy.GetResource((Resource)res)} ";
         }
         resourcesLabel.Text = final;
     }

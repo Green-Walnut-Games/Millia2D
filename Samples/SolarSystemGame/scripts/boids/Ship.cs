@@ -29,6 +29,7 @@ public class Ship : Component
         switch (ShipType)
         {
             case ShipType.HUMANBATTLECRUISER:
+            {
                 LaserModule laser = new(15, 1, 20);
                 LaserModule laser2 = new(15, 1, 20);
 
@@ -40,7 +41,10 @@ public class Ship : Component
                 Actor.GetComponent<Sprite>().Texture = new("assets/ships/humans/battlecruiser.png");
 
                 break;
+            }
+
             case ShipType.HUMANMINER:
+            {
                 LaserModule miningLaser = new(1, 0.1f, 5);
                 Actor.GetComponent<FactionComponent>().TargetFactions = [FactionType.ORE];
 
@@ -59,9 +63,29 @@ public class Ship : Component
 
                 Health = new(50);
                 break;
-            default:
-                laser = new(5, 0.75f, 10);
+            }
+
+            case ShipType.ALIENSCOUT:
+            {
+                BoidData alienData = new(2, 15, 10, 15, 5, 25f, 0, 0.125f, 0, 20, 25);
+                LaserModule laser = new(4, 1, 10);
+                Actor.GetComponent<FactionComponent>().TargetFactions = [FactionType.HUMANS];
+                Actor.GetComponent<Sprite>().Texture = new("assets/ships/aliens/scout.png");
+
+                Actor.GetComponent<Boid>().data = alienData;
+
                 Actor.AddComponent(laser);
+
+                Health = new(20);
+                break;
+            }
+
+            default:
+                {
+                    LaserModule laser = new(5, 0.75f, 10);
+                    Actor.AddComponent(laser);
+                }
+
                 break;
         }
     }

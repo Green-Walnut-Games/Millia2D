@@ -50,7 +50,7 @@ public class BuildingPlacement : Component
             50,
             FactionType.HUMANS,
             [FactionType.ALIENS],
-            [(Resource.CREDITS, 20)],
+            [(Resource.CREDITS, 100)],
             [],
             [],
             15,
@@ -66,7 +66,7 @@ public class BuildingPlacement : Component
             [FactionType.ORE],
             [(Resource.CREDITS, 300)],
             [],
-            [(Resource.ORE, 10)],
+            [],
             5,
             ShipType.HUMANMINER
         ),
@@ -110,14 +110,49 @@ public class BuildingPlacement : Component
 
     public float NearestStationRange = 25f;
 
+    Actor winActor;
+    Label winLabel;
+
+    public override void Preload()
+    {
+        base.Preload();
+
+        winActor = new();
+        winLabel = new();
+        winLabel.Anchor = SolarSystemGenerator.UIAnchor.CENTER;
+        winActor.AddComponent(winLabel);
+        winActor.Active = false;
+
+        Actor.Scene.AddActor(winActor);
+    }
+
     public override void Load()
     {
         base.Load();
 
         // Spawn base station and turret
-        Place(1, new Vector3(26, 15), true);
-        Place(0, new Vector3(25, 15), true);
-        Place(2, new Vector3(27, 15), true);
+        Place(Buildings[1], new Vector3(26, 15), true);
+        Place(Buildings[0], new Vector3(25, 15), true);
+        Place(Buildings[2], new Vector3(27, 15), true);
+    }
+
+    private void CheckWinCondition()
+    {
+        // if all enemy structures are dead, you win
+        // if all friendly structures are dead, you lose
+
+        if (ActiveBuildings.Count(x => x.Faction.Faction == FactionType.HUMANS) == 0)
+        {
+            // you have lost
+            winActor.Active = true;
+            winLabel.Text = "You have lost!";
+        }
+        else if (ActiveBuildings.Count(x => x.Faction.Faction == FactionType.ALIENS) == 0)
+        {
+            // you have won
+            winActor.Active = true;
+            winLabel.Text = "You have won!";
+        }
     }
 
     public override void Update(double deltaTime)
@@ -148,14 +183,17 @@ public class BuildingPlacement : Component
             Vector3 worldPos = Input.GetWorldCoordinatesFromScreen(mousePos);
             if (Input.IsMouseButtonPressed(MouseButton.Button1))
             {
-                // Will place the building selected by the current index
-                Place(selectedIndex, worldPos);
+                if (IsInRangeOfNearest(worldPos, BuildingType.HUMANSTATION, NearestStationRange))
+                {
+                    // Will place the building selected by the current index
+                    Place(Buildings[selectedIndex], worldPos);
+                }
             }
 
             // Draw red/green line to nearest station
-            Building nearest = FindNearestStation(worldPos);
+            Building nearest = FindNearest(worldPos, BuildingType.HUMANSTATION);
 
-            if (!IsInRangeOfNearestStation(worldPos))
+            if (!IsInRangeOfNearest(worldPos, BuildingType.HUMANSTATION, NearestStationRange))
             {
                 MilliaGame.Instance.DrawLine(
                     nearest.Transform.Position,
@@ -199,24 +237,47 @@ public class BuildingPlacement : Component
             tickNextFire = tickCooldown;
             TickAllBuildings();
         }
+
+        CheckWinCondition();
     }
 
     private void TickAllBuildings()
     {
-        foreach (var building in ActiveBuildings)
+        // Run ticks for human buildings
+        foreach (
+            var building in ActiveBuildings.Where(x =>
+                x.Actor.GetComponent<FactionComponent>().Faction == FactionType.HUMANS
+            )
+        )
         {
             foreach (var res in building.ResourceInputs)
             {
-                ResourceManager.AddResource(res.Item1, -res.Item2);
+                Resources.Player.AddResource(res.Item1, -res.Item2);
             }
 
             foreach (var res in building.ResourceOutputs)
             {
-                ResourceManager.AddResource(res.Item1, res.Item2);
+                Resources.Player.AddResource(res.Item1, res.Item2);
             }
         }
 
-        SpawnEnemyScout();
+        // Run ticks for alien buildings
+        foreach (
+            var building in ActiveBuildings.Where(x =>
+                x.Actor.GetComponent<FactionComponent>().Faction == FactionType.ALIENS
+            )
+        )
+        {
+            foreach (var res in building.ResourceInputs)
+            {
+                Resources.Enemy.AddResource(res.Item1, -res.Item2);
+            }
+
+            foreach (var res in building.ResourceOutputs)
+            {
+                Resources.Enemy.AddResource(res.Item1, res.Item2);
+            }
+        }
     }
 
     private static void SpawnEnemyScout()
@@ -242,44 +303,49 @@ public class BuildingPlacement : Component
     }
 
     // TODO: Have a prebuilt base, with a few generators and a turret or two
-    private void Place(int index, Vector3 worldPos, bool overrideAll = false)
+    public bool Place(Building buildingToPlace, Vector3 worldPos, bool overrideAll = false)
     {
         // Check for all stations first, as you are only allowed to build inside stations
-        if (!IsInRangeOfNearestStation(worldPos) && !overrideAll)
-        {
-            return;
-        }
 
         Building building = null;
 
-        if (Buildings[index] is Shipyard)
+        if (buildingToPlace is Shipyard)
         {
-            building = new Shipyard((Shipyard)Buildings[index]);
+            building = new Shipyard((Shipyard)buildingToPlace);
         }
-        else if (Buildings[index] is Turret)
+        else if (buildingToPlace is Turret)
         {
-            building = new Turret((Turret)Buildings[index]);
+            building = new Turret((Turret)buildingToPlace);
         }
         else
         {
-            building = new(Buildings[index]);
+            building = new(buildingToPlace);
         }
 
         if (
-            !building.BuildCost.All(cost => ResourceManager.GetResource(cost.Item1) >= cost.Item2)
+            !building.BuildCost.All(cost => Resources.Player.GetResource(cost.Item1) >= cost.Item2)
             && !overrideAll
         )
         {
             // Can not place
             Log.Info($"Cannot afford {building.Name}");
-            return;
+            return false;
         }
 
         if (!overrideAll)
         {
-            building.BuildCost.ForEach(cost =>
-                ResourceManager.AddResource(cost.Item1, -cost.Item2)
-            );
+            if (building.Faction.Faction == FactionType.HUMANS)
+            {
+                building.BuildCost.ForEach(cost =>
+                    Resources.Player.AddResource(cost.Item1, -cost.Item2)
+                );
+            }
+            else
+            {
+                building.BuildCost.ForEach(cost =>
+                    Resources.Enemy.AddResource(cost.Item1, -cost.Item2)
+                );
+            }
         }
 
         Actor buildingActor = new();
@@ -297,26 +363,28 @@ public class BuildingPlacement : Component
 
         ActiveBuildings.Add(building);
         buildingActor.ActorName = building.Name;
+
+        return true;
     }
 
-    private Building FindNearestStation(Vector3 worldPos)
+    public Building FindNearest(Vector3 worldPos, BuildingType type)
     {
         Building nearest = ActiveBuildings
-            .Where(x => x.BuildingType == BuildingType.HUMANSTATION)
+            .Where(x => x.BuildingType == type)
             .MinBy(x => Vector3.Distance(worldPos, x.Transform.Position));
 
         return nearest;
     }
 
-    private bool IsInRangeOfNearestStation(Vector3 pos)
+    public bool IsInRangeOfNearest(Vector3 pos, BuildingType type, float range)
     {
-        Building nearest = FindNearestStation(pos);
+        Building nearest = FindNearest(pos, type);
 
         if (nearest == null)
         {
             return true;
         }
 
-        return Vector3.Distance(nearest.Transform.Position, pos) <= NearestStationRange;
+        return Vector3.Distance(nearest.Transform.Position, pos) <= range;
     }
 }

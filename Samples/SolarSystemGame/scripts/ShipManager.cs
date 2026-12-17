@@ -19,6 +19,10 @@ public class ShipManager
         spr.Texture = new(texture);
 
         HealthComponent health = new(maxHealth);
+        health.OnDie += (Transform) =>
+        {
+            Resources.Player.AddResource(Resource.ORE, maxHealth / 10);
+        };
 
         FactionComponent faction = new(FactionType.ORE, []);
 
@@ -68,7 +72,7 @@ public class ShipManager
             Boids.Remove(tr);
             if (factionComp.Faction == FactionType.ALIENS)
             {
-                ResourceManager.AddResource(Resource.CREDITS, 50);
+                Resources.Player.AddResource(Resource.CREDITS, 50);
             }
         };
 

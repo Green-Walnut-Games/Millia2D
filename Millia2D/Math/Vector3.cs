@@ -154,4 +154,10 @@ public class Vector3
     {
         return !float.IsNaN(X) && !float.IsNaN(Y) && !float.IsNaN(Z);
     }
+
+    public Vector3 Normalize()
+    {
+        double magnitude = Magnitude();
+        return new Vector3((float)(X / magnitude), (float)(Y / magnitude), (float)(Z / magnitude));
+    }
 }

@@ -91,6 +91,11 @@ internal class UIRenderer : IDisposable
 
         foreach (Label label in Labels)
         {
+            if (!label.Actor.Active)
+            {
+                continue;
+            }
+
             RenderLabel(label);
         }
 
