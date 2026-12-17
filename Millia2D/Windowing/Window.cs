@@ -58,6 +58,6 @@ public class Window
 
     public void SetWindowed()
     {
-        otk_Window.WindowState = OpenTK.Windowing.Common.WindowState.Maximized;
+        otk_Window.WindowState = OpenTK.Windowing.Common.WindowState.Minimized;
     }
 }

@@ -48,12 +48,12 @@ public class Actor
         component.Actor = this;
 
         Log.Info($"ACTOR ADDING NEW COMPONENT: {component}");
-        component.CheckRequiredAttributes();
 
         if (hasStarted && !component.hasStarted)
         {
             Log.Info("COMPONENT SHOULD BE DOING INIT");
             component.Preload();
+            component.CheckRequiredAttributes();
             component.Load();
             component.hasStarted = true;
         }

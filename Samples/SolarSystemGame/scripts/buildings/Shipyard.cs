@@ -13,12 +13,14 @@ public class Shipyard : Building
     public Shipyard(
         string name,
         string imagePath,
+        int maxHealth,
+        Faction faction,
         List<(Resource, int)> buildCost,
         List<(Resource, int)> inputs,
         List<(Resource, int)> outputs,
         int shipsPerTick
     )
-        : base(name, imagePath, buildCost, inputs, outputs)
+        : base(name, imagePath, maxHealth, faction, buildCost, inputs, outputs)
     {
         ShipsPerTick = shipsPerTick;
     }

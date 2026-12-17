@@ -24,6 +24,12 @@ public class HealthComponent : Component, IHealth
     float radius = 0.2f;
     int segments = 30;
 
+    public override void Load()
+    {
+        base.Load();
+        ShipManager.Health.Add(this);
+    }
+
     public override void Update(double deltaTime)
     {
         DrawHealthRings();
@@ -82,7 +88,7 @@ public class HealthComponent : Component, IHealth
 
     public void Die()
     {
-        OnDie.Invoke(Transform);
+        OnDie?.Invoke(Transform);
         Actor.Destroy();
     }
 }

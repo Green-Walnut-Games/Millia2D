@@ -22,13 +22,17 @@ public class BuildingPlacement : Component
         new Building(
             "Generator",
             "assets/ships/humans/torpedo.png",
+            500,
+            Faction.HUMANS,
             [(Resource.CREDITS, 500)],
             [],
-            [(Resource.CREDITS, 25)]
+            [(Resource.CREDITS, 500)]
         ),
         new Building(
             "Station",
             "assets/ships/humans/station.png",
+            1000,
+            Faction.HUMANS,
             [(Resource.CREDITS, 750)],
             [(Resource.CREDITS, 50)],
             [(Resource.FOOD, 100)]
@@ -36,10 +40,24 @@ public class BuildingPlacement : Component
         new Shipyard(
             "Shipyard",
             "assets/ships/humans/dreadnought.png",
+            2500,
+            Faction.HUMANS,
             [(Resource.CREDITS, 1000)],
             [],
             [],
             1
+        ),
+        new Turret(
+            "Turret",
+            "assets/ships/humans/frigate.png",
+            500,
+            Faction.HUMANS,
+            [(Resource.CREDITS, 200)],
+            [],
+            [],
+            15,
+            0.5f,
+            20
         ),
     ];
 
@@ -71,6 +89,11 @@ public class BuildingPlacement : Component
         else if (Input.IsKeyPressed(Keys.Left))
         {
             selectedIndex -= 1;
+        }
+
+        if (Input.IsKeyPressed(Keys.D1))
+        {
+            SpawnEnemyScout();
         }
 
         selectedIndex = Math.Clamp(selectedIndex, 0, Buildings.Count - 1);
@@ -123,8 +146,13 @@ public class BuildingPlacement : Component
             }
         }
 
+        // SpawnEnemyScout();
+    }
+
+    private static void SpawnEnemyScout()
+    {
         Random rnd = new();
-        BoidData alienData = new(1, 8, 6, 40, 12, 15, 0, 1, 0);
+        BoidData alienData = new(2, 15, 10, 15, 5, 25f, 0, 0.125f, 0);
 
         for (int i = 0; i < 2; i++)
         {
@@ -144,6 +172,7 @@ public class BuildingPlacement : Component
         }
     }
 
+    // TODO: Have a prebuilt base, with a few generators and a turret or two
     private void Place()
     {
         Vector3 mousePos = Input.GetMousePosition();
@@ -152,6 +181,10 @@ public class BuildingPlacement : Component
         if (Buildings[selectedIndex] is Shipyard)
         {
             building = new Shipyard((Shipyard)Buildings[selectedIndex]);
+        }
+        else if (Buildings[selectedIndex] is Turret)
+        {
+            building = new Turret((Turret)Buildings[selectedIndex]);
         }
         else
         {
@@ -181,7 +214,7 @@ public class BuildingPlacement : Component
         mousePos.Z = 5;
         buildingActor.Transform.Position = Input.GetWorldCoordinatesFromScreen(mousePos);
 
-        Log.Info($"Building position is {buildingActor.Transform.Position}");
         ActiveBuildings.Add(building);
+        buildingActor.ActorName = building.Name;
     }
 }

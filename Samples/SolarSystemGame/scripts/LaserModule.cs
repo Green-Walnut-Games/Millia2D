@@ -7,10 +7,15 @@ namespace SolarSystemGame;
 public class LaserModule : Component
 {
     public int Damage { get; set; } = 5;
-    public float Cooldown { get; set; } = 0.95f;
+    public float Cooldown { get; set; } = 1f;
     public float MaxRange { get; set; } = 5;
 
     float nextFire = 1;
+
+    public LaserModule()
+    {
+        nextFire = Cooldown;
+    }
 
     public LaserModule(int damage, float cooldown, float maxRange)
     {
@@ -32,36 +37,51 @@ public class LaserModule : Component
         }
     }
 
+    public Transform currentTarget { get; private set; }
+
     public void Fire()
     {
-        Transform closestEnemy = ShipManager
-            .Boids.Where(x =>
-                x.Actor.GetComponent<Ship>() != null
-                && x.Actor.GetComponent<Ship>().Faction != null
-                && x.Actor.GetComponent<Ship>().Faction != Actor.GetComponent<Ship>().Faction
-            )
-            .MinBy(boid => Vector3.Distance(Transform.Position, boid.Transform.Position));
+        var myFaction = Actor.GetComponent<FactionComponent>()?.Faction;
 
-        if (closestEnemy == null)
+        currentTarget = ShipManager
+            .Health.Where(health =>
+                health != null
+                && health.Transform != null
+                && health.Actor != null
+                && health.Actor.GetComponent<FactionComponent>() is { Faction: var targetFaction }
+                && targetFaction != null
+                && targetFaction != myFaction
+                && health.Actor.GetComponent<HealthComponent>() != null
+            )
+            .MinBy(boid => Vector3.Distance(Transform.Position, boid.Transform.Position))
+            ?.Transform;
+
+        if (currentTarget == null)
         {
             return;
         }
 
-        if (Vector3.Distance(closestEnemy.Position, Transform.Position) > MaxRange)
+        if (Vector3.Distance(currentTarget.Position, Transform.Position) > MaxRange)
         {
+            currentTarget = null;
             return;
         }
 
         Color colorToShoot = Color.Green;
 
-        if (Actor.GetComponent<Ship>().Faction == Faction.ALIENS)
+        if (Actor.GetComponent<FactionComponent>().Faction == Faction.ALIENS)
         {
             colorToShoot = Color.Red;
         }
 
-        MilliaGame.Instance.DrawLine(Transform.Position, closestEnemy.Position, colorToShoot, 0.1f);
+        MilliaGame.Instance.DrawLine(
+            Transform.Position,
+            currentTarget.Position,
+            colorToShoot,
+            0.1f
+        );
 
         // Errors here
-        closestEnemy.Actor.GetComponent<HealthComponent>().TakeDamage(Damage);
+        currentTarget.Actor.GetComponent<HealthComponent>().TakeDamage(Damage);
     }
 }

@@ -17,7 +17,6 @@ public class SolarSystemGame : MilliaGame
     {
         base.Init();
 
-        Window.SetFullscreen();
         Window.SetRendererHeight(50);
         Input.DefineAxis("Vertical", Keys.W, Keys.S);
         Input.DefineAxis("Horizontal", Keys.D, Keys.A);

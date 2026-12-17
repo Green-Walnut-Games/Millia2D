@@ -7,6 +7,7 @@ namespace SolarSystemGame;
 public class ShipManager
 {
     public static HashSet<Transform> Boids = new();
+    public static HashSet<HealthComponent> Health = new();
 
     public static Scene MainScene;
 
@@ -34,13 +35,17 @@ public class ShipManager
         HealthComponent health = new(maxHealth);
         boidActor.AddComponent(health);
 
-        Ship ship = new(boidData, maxHealth, faction, damage, cooldown, maxRange);
+        FactionComponent factionComp = new(faction);
+        boidActor.AddComponent(factionComp);
+
+        Ship ship = new(boidData, maxHealth, damage, cooldown, maxRange);
         boidActor.AddComponent(ship);
+        boid.data = boidData;
 
         health.OnDie += (tr) =>
         {
             Boids.Remove(tr);
-            if (ship.Faction == Faction.ALIENS)
+            if (factionComp.Faction == Faction.ALIENS)
             {
                 ResourceManager.AddResource(Resource.CREDITS, 50);
             }
