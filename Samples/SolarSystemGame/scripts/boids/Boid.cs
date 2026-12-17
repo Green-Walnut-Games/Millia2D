@@ -1,4 +1,3 @@
-using System.Drawing;
 using Millia2D;
 using Millia2D.Inputs;
 using Millia2D.Mathematics;
@@ -232,15 +231,15 @@ public class Boid : Component
             Vector3.Distance(x.Transform.Position, Transform.Position)
         );
 
-        if (Actor.GetComponent<FactionComponent>().Faction == FactionType.HUMANS)
-        {
-            MilliaGame.Instance.DrawLine(
-                Transform.Position,
-                closestTarget.Transform.Position,
-                Color.White,
-                0.1f
-            );
-        }
+        // if (Actor.GetComponent<FactionComponent>().Faction == FactionType.HUMANS)
+        // {
+        //     MilliaGame.Instance.DrawLine(
+        //         Transform.Position,
+        //         closestTarget.Transform.Position,
+        //         Color.White,
+        //         0.1f
+        //     );
+        // }
 
         if (closestTarget == null)
         {
